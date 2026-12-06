@@ -1,4 +1,27 @@
-<main class="shell">
-  <h1>{{ title() }}</h1>
-  <p>Éditeur de workflows pour les outils Prim-Spowa et Claude Code.</p>
+<header class="top">
+  <strong class="brand">Claudios</strong>
+  <nav aria-label="Sections">
+    @for (t of tabs; track t.id) {
+      <button type="button" class="tab" [class.active]="tab() === t.id" [attr.data-tab]="t.id" (click)="tab.set(t.id)">{{ t.label }}</button>
+    }
+  </nav>
+  <div class="files">
+    <button type="button" (click)="create()">Nouveau</button>
+    <select aria-label="Ouvrir un workflow" (change)="open(value($event)); $any($event.target).value = ''">
+      <option value="">Ouvrir…</option>
+      @for (f of ws.files(); track f.fileId) {
+        <option [value]="f.fileId" [disabled]="!!f.error">{{ f.name ?? f.fileId }}{{ f.error ? ' (invalide)' : '' }}</option>
+      }
+    </select>
+    <button type="button" class="save" (click)="ws.save()" [disabled]="!ws.dirty() && !!ws.fileId()">Enregistrer</button>
+    <span class="name" [title]="ws.fileId() ?? 'non enregistré'">{{ ws.workflow().name }}{{ ws.dirty() ? ' •' : '' }}</span>
+  </div>
+</header>
+<main>
+  @switch (tab()) {
+    @case ('editor') { <app-editor /> }
+    @case ('run') { <app-run /> }
+    @case ('history') { <app-history /> }
+    @case ('settings') { <app-settings /> }
+  }
 </main>

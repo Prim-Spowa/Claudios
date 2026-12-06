@@ -76,4 +76,10 @@ describe('checkPrerequisites (ST12)', () => {
     const issues = missingToIssues(m);
     expect(issues[0]!.path).toMatch(/^étapes : /);
   });
+  it('signale un dossier cible introuvable et accepte un dossier existant', async () => {
+    const solo = wf('version: 1\nname: v\nsteps: []');
+    const bad = await checkPrerequisites(solo, { projectsDir: dir, targetDir: path.join(dir, 'nexiste-pas'), env: emptyPath() });
+    expect(bad).toEqual([expect.objectContaining({ kind: 'target-dir' })]);
+    expect(await checkPrerequisites(solo, { projectsDir: dir, targetDir: dir, env: emptyPath() })).toEqual([]);
+  });
 });

@@ -2,7 +2,7 @@
  * Processus principal de Claudios.
  * Crée la fenêtre, applique l'isolation du renderer (pas d'accès Node) et expose l'IPC.
  */
-import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import path from 'node:path';
 import { CATALOGUE } from '../shared/catalogue';
 import { checkCatalogue } from './catalogue-check';
@@ -88,17 +88,26 @@ const batcher = new OutputBatcher((runId, event) => {
 
 /** Exécution : le moteur tourne ici, l'interface reçoit les événements (canal `run:event`). */
 const runManager = new RunManager({
-  makeExecutor: () => createProcessExecutor({ projectsDir: currentProjectsDir }),
+  makeExecutor: ({ targetDir }) => createProcessExecutor({ projectsDir: currentProjectsDir, ...(targetDir ? { cwd: targetDir } : {}) }),
   send: (runId, event) => { journal.handle(runId, event); batcher.push(runId, event); },
-  checkPrerequisites: async (wf) => missingToIssues(await checkPrerequisites(wf, { projectsDir: currentProjectsDir })),
+  checkPrerequisites: async (wf, { targetDir }) =>
+    missingToIssues(await checkPrerequisites(wf, { projectsDir: currentProjectsDir, ...(targetDir ? { targetDir } : {}) })),
   onBegin: (runId, wf) => { void journal.begin(runId, wf); },
   onEnd: () => { batcher.flush(); void journal.flush().then(() => journal.prune()); },
 });
 let currentProjectsDir: string | null = null;
 
-ipcMain.handle(IPC_CHANNELS.runStart, async (_e, wf: Workflow) => {
+ipcMain.handle(IPC_CHANNELS.runStart, async (_e, wf: Workflow, targetDir?: unknown) => {
   currentProjectsDir = (await loadSettings(settingsFile())).projectsDir;
-  return runManager.start(wf);
+  return runManager.start(wf, typeof targetDir === 'string' && targetDir !== '' ? { targetDir } : {});
+});
+
+/** Sélecteur de dossier natif (dossier cible, dossier des projets). */
+ipcMain.handle(IPC_CHANNELS.pickFolder, async (e, title?: unknown) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const options = { properties: ['openDirectory' as const], ...(typeof title === 'string' ? { title } : {}) };
+  const r = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+  return r.canceled || r.filePaths.length === 0 ? null : r.filePaths[0];
 });
 ipcMain.handle(IPC_CHANNELS.runStop, () => runManager.stop());
 

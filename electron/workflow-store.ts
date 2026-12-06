@@ -9,17 +9,12 @@ import path from 'node:path';
 import { parseWorkflowYaml, workflowToYaml } from '../shared/workflow-yaml';
 import { normalizeWorkflow } from '../shared/workflow-validate';
 import type { Issue, Result, Workflow } from '../shared/workflow';
+import type { WorkflowEntry } from '../shared/api-types';
 
 const FILE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const EXT = '.yaml';
 
-export interface WorkflowEntry {
-  fileId: string;
-  /** Nom du workflow, absent si le fichier est invalide. */
-  name?: string;
-  /** Présent si le fichier est illisible ou invalide. */
-  error?: string;
-}
+export type { WorkflowEntry };
 
 /** Transforme un nom libre en identifiant de fichier (« Mon pipeline PR » → « mon-pipeline-pr »). */
 export function slugify(name: string): string {

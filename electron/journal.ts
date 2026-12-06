@@ -13,6 +13,7 @@ import type { EngineEvent, StepRun } from '../shared/run-types';
 import { isTerminal } from '../shared/run-types';
 import { buildReport, finalReport, logFileName, toSummary, type RunReport, type RunSummary } from '../shared/report';
 import type { Workflow } from '../shared/workflow';
+import type { LogContent, LogInfo } from '../shared/api-types';
 
 export const MAX_LOG_BYTES = 5 * 1024 * 1024;
 export const DEFAULT_KEEP_RUNS = 50;
@@ -37,8 +38,7 @@ interface RunState {
   errPending: Map<string, string>;
 }
 
-export interface LogInfo { file: string; size: number }
-export interface LogContent { text: string; size: number; truncated: boolean; path: string }
+export type { LogInfo, LogContent };
 
 export class RunJournal {
   private chain: Promise<void> = Promise.resolve();

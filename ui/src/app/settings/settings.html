@@ -1,0 +1,23 @@
+<div class="settings">
+  <h2>Dossier des projets</h2>
+  <p class="hint">Dossier qui contient les dossiers des projets Prim-Spowa (FlakeRadar, PRAtlas, Secu-Echo…). Chaque projet doit être compilé (<code>npm run build</code>).</p>
+  <div class="row">
+    <input type="text" [value]="projectsDir()" placeholder="C:\Users\vous\Projets" (change)="save($any($event.target).value)" aria-label="Dossier des projets" />
+    <button type="button" (click)="pick()">Choisir…</button>
+  </div>
+  @if (saved()) { <p class="ok">Enregistré.</p> }
+
+  <h2>Outils</h2>
+  <table>
+    <thead><tr><th>Outil</th><th>État</th><th>Détail</th></tr></thead>
+    <tbody>
+      @for (r of rows(); track r.tool.id) {
+        <tr [attr.data-tool]="r.tool.id">
+          <td>{{ r.tool.name }}</td>
+          <td><span class="badge" [class]="r.status?.state ?? ''">{{ stateText(r.status) }}</span></td>
+          <td class="detail">{{ r.status && 'message' in r.status ? r.status.message : '' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

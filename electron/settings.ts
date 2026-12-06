@@ -5,11 +5,9 @@
  */
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import type { Settings } from '../shared/api-types';
 
-export interface Settings {
-  /** Dossier qui contient les dossiers des projets (ex. C:\Users\ali\Projets). */
-  projectsDir: string | null;
-}
+export type { Settings };
 
 export const DEFAULT_SETTINGS: Settings = { projectsDir: null };
 

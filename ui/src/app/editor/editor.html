@@ -1,0 +1,173 @@
+<div class="editor" (keydown)="onKey($event)" tabindex="-1">
+  <aside class="palette" aria-label="Palette d'outils">
+    <h2>Outils</h2>
+    <p class="hint">Cliquez ou glissez un outil sur le canevas.</p>
+    @for (t of tools(); track t.id) {
+      <button class="tool" type="button" draggable="true"
+              [disabled]="!toolState(t.id).usable"
+              [attr.data-tool]="t.id"
+              [title]="t.description + (toolState(t.id).hint ? ' — ' + toolState(t.id).hint : '')"
+              (click)="addFromPalette(t.id)" (dragstart)="paletteDragStart($event, t.id)">
+        <span class="tool-name">{{ t.name }}</span>
+        @if (!toolState(t.id).usable) { <span class="tag off">indisponible</span> }
+        @else if (toolState(t.id).hint) { <span class="tag warn">à préparer</span> }
+      </button>
+    }
+  </aside>
+
+  <section class="canvas-wrap" aria-label="Canevas du workflow">
+    <div class="toolbar">
+      <button type="button" (click)="ws.undo()" [disabled]="!ws.canUndo()">Annuler</button>
+      <button type="button" (click)="ws.redo()" [disabled]="!ws.canRedo()">Rétablir</button>
+      @if (ws.message(); as m) { <span class="error" role="alert">{{ m }}</span> }
+    </div>
+    <div class="scroll">
+      <svg #svg class="canvas" [attr.width]="size().w" [attr.height]="size().h"
+           (dragover)="allowDrop($event)" (drop)="drop($event)"
+           (pointermove)="onMove($event)" (pointerup)="onUp($event)" (pointerdown)="clearSelection()">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" class="arrow-head"></path>
+          </marker>
+        </defs>
+
+        @for (l of loops(); track l.id) {
+          <g class="loop" [class.selected]="ws.selectedStep() === l.id" [attr.data-id]="l.id"
+             (pointerdown)="startDrag($event, l)" tabindex="0" (keydown)="onBlockKey($event, l)">
+            <rect [attr.x]="box(l).x" [attr.y]="box(l).y" [attr.width]="box(l).w" [attr.height]="box(l).h" rx="10"></rect>
+            <text [attr.x]="box(l).x + 12" [attr.y]="box(l).y + 22" class="loop-title">
+              ↻ {{ name(l) }} — jusqu'à {{ l.loop.until === 'success' ? 'la réussite' : 'l\'échec' }}, {{ l.loop.max }} tours max
+            </text>
+          </g>
+        }
+
+        @for (k of links(); track k.from + '>' + k.to) {
+          <g class="link" [class.selected]="isLinkSelected(k)" [attr.data-link]="k.from + '>' + k.to"
+             (pointerdown)="$event.stopPropagation(); selectLink(k)">
+            <path [attr.d]="k.d" class="hit"></path>
+            <path [attr.d]="k.d" class="line" marker-end="url(#arrow)"></path>
+          </g>
+        }
+        @if (tempLink(); as d) { <path [attr.d]="d" class="line temp" marker-end="url(#arrow)"></path> }
+
+        @for (s of blocks(); track s.id) {
+          <g class="block" [class.selected]="ws.selectedStep() === s.id" [class.incomplete]="isIncomplete(s.id)"
+             [attr.data-id]="s.id" tabindex="0" role="button"
+             [attr.aria-label]="name(s) + (isIncomplete(s.id) ? ' (incomplet)' : '')"
+             (pointerdown)="startDrag($event, s)" (keydown)="onBlockKey($event, s)">
+            <rect [attr.x]="box(s).x" [attr.y]="box(s).y" [attr.width]="box(s).w" [attr.height]="box(s).h" rx="8"></rect>
+            <text [attr.x]="box(s).x + 12" [attr.y]="box(s).y + 24" class="title">{{ name(s) }}</text>
+            <text [attr.x]="box(s).x + 12" [attr.y]="box(s).y + 42" class="sub">
+              {{ toolName(s.tool) }}{{ s.when !== 'success' ? ' · si ' + (s.when === 'failure' ? 'échec' : 'toujours') : '' }}
+            </text>
+            @if (isIncomplete(s.id)) { <text [attr.x]="box(s).x + box(s).w - 20" [attr.y]="box(s).y + 20" class="warn-mark">!</text> }
+            <circle class="port in" [attr.cx]="box(s).x" [attr.cy]="box(s).y + box(s).h / 2" r="6"></circle>
+            <circle class="port out" [attr.cx]="box(s).x + box(s).w" [attr.cy]="box(s).y + box(s).h / 2" r="7"
+                    (pointerdown)="startLink($event, s)"><title>Glisser vers un autre bloc pour les relier</title></circle>
+          </g>
+        }
+      </svg>
+    </div>
+  </section>
+
+  <aside class="inspector" aria-label="Réglages">
+    <h2>Workflow</h2>
+    <label>Nom
+      <input type="text" [value]="ws.workflow().name" (change)="ws.rename(inputValue($event))" />
+    </label>
+
+    @if (ws.selectedLink(); as l) {
+      <h2>Flèche</h2>
+      <p>{{ l.from }} → {{ l.to }}</p>
+      <button type="button" class="danger" (click)="ws.unlink(l.from, l.to)">Supprimer la flèche</button>
+    }
+
+    @if (ws.selected(); as sel) {
+      <h2>Bloc</h2>
+      <label>Nom affiché
+        <input type="text" [value]="sel.step.name ?? ''" [placeholder]="sel.step.id"
+               (change)="ws.renameStepTo(sel.step.id, inputValue($event))" />
+      </label>
+      <p class="hint">Identifiant : <code>{{ sel.step.id }}</code></p>
+
+      @if (sel.step.needs.length > 0) {
+        <label>S'exécute
+          <select [value]="sel.step.when" (change)="ws.when(sel.step.id, $any(inputValue($event)))">
+            @for (w of whenValues; track w) {
+              <option [value]="w" [selected]="sel.step.when === w">
+                {{ w === 'success' ? 'si les étapes précédentes réussissent' : w === 'failure' ? 'si une étape précédente échoue' : 'toujours' }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+
+      @if (asTool(sel.step); as t) {
+        <h3>{{ toolName(t.tool) }}</h3>
+        @for (p of tool(t.tool)?.params ?? []; track p.key) {
+          <div class="field">
+            @switch (p.type) {
+              @case ('boolean') {
+                <label class="inline"><input type="checkbox" [checked]="bool(t, p)" (change)="setBool(t, p, checked($event))" /> {{ p.label }}</label>
+              }
+              @case ('enum') {
+                <label>{{ p.label }}
+                  <select (change)="ws.param(t.id, p.key, inputValue($event) || undefined)">
+                    <option value="" [selected]="!value(t, p)">—</option>
+                    @for (o of p.options ?? []; track o) { <option [value]="o" [selected]="value(t, p) === o">{{ o }}</option> }
+                  </select>
+                </label>
+              }
+              @case ('list') {
+                <label>{{ p.label }}{{ p.required ? ' *' : '' }} <span class="hint">(un par ligne)</span>
+                  <textarea rows="3" [value]="listText(t, p)" (change)="setList(t, p, inputValue($event))"></textarea>
+                </label>
+              }
+              @case ('number') {
+                <label>{{ p.label }}{{ p.required ? ' *' : '' }}
+                  <input type="number" [attr.min]="p.min" [attr.max]="p.max" step="any" [value]="text(t, p)" (change)="setText(t, p, inputValue($event))" />
+                </label>
+              }
+              @default {
+                <label>{{ p.label }}{{ p.required ? ' *' : '' }}
+                  @if (t.tool === 'claude-code' && p.key === 'prompt') {
+                    <textarea rows="5" [value]="text(t, p)" (change)="setText(t, p, inputValue($event))"></textarea>
+                  } @else {
+                    <input type="text" [value]="text(t, p)" [placeholder]="p.default !== undefined ? '' + p.default : ''" (change)="setText(t, p, inputValue($event))" />
+                  }
+                </label>
+                @if (p.type === 'path' && hasPicker) {
+                  <button type="button" class="small" (click)="pickDir(t, p)">Choisir un dossier…</button>
+                }
+              }
+            }
+          </div>
+        }
+        @for (e of errorsOf(t.id); track e) { <p class="error">{{ e }}</p> }
+        <button type="button" (click)="ws.wrap(t.id)" [disabled]="!!sel.parent">Répéter dans une boucle</button>
+      }
+
+      @if (asLoop(sel.step); as l) {
+        <h3>Boucle</h3>
+        <label>Maximum de tours (1 à 20)
+          <input type="number" min="1" max="20" [value]="l.loop.max" (change)="ws.loop(l.id, { max: num(inputValue($event)) })" />
+        </label>
+        <label>Répéter jusqu'à
+          <select (change)="ws.loop(l.id, { until: $any(inputValue($event)) })">
+            @for (u of untilValues; track u) { <option [value]="u" [selected]="l.loop.until === u">{{ u === 'success' ? 'la réussite' : 'l\'échec' }}</option> }
+          </select>
+        </label>
+        <label>Ajouter un outil dans la boucle
+          <select (change)="ws.addInLoop(inputValue($event), l.id); $any($event.target).value = ''">
+            <option value="">—</option>
+            @for (t of tools(); track t.id) { @if (toolState(t.id).usable) { <option [value]="t.id">{{ t.name }}</option> } }
+          </select>
+        </label>
+      }
+
+      <button type="button" class="danger" (click)="ws.remove(sel.step.id)">Supprimer le bloc</button>
+    } @else if (!ws.selectedLink()) {
+      <p class="hint">Sélectionnez un bloc ou une flèche pour la régler. Pour relier deux blocs, glissez le rond de droite d'un bloc vers un autre bloc.</p>
+    }
+  </aside>
+</div>

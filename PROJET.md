@@ -45,7 +45,12 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 
 - ST14 à ST16 côté disque et IPC : fait (journal `runs/<id>/` avec logs par étape et par tour de boucle, nettoyage des couleurs, limite 5 Mo par log, rapport progressif puis final, statut « interrompu » après plantage, historique, purge au-delà de 50 exécutions, regroupement des sorties vers l'interface). Reste : les vues Angular.
 
+## Interface (ST1/ST2/ST4/ST6 + logs, rapport, historique, réglages)
+
+- Faite : éditeur visuel (palette, blocs, flèches par glisser, boucles, panneau de paramètres, annuler/rétablir), vue Exécution (états, sortie en direct, arrêt), rapport, Historique, Réglages. Build Angular OK, parcours navigateur vérifié (3 blocs, 2 flèches, 0 erreur console).
+- Non vérifié ici : lancement réel dans Electron (pas d'écran), chemin Windows `.cmd` (simulé), run Claude Code réel (conteneur non connecté). Tests Angular à ajouter. A1 (CLI agentgate) toujours en attente.
+
 ## Prochaines actions
 
-1. Interface Angular : ST1/ST2/ST4/ST6 (éditeur, flèches, paramètres, lancement) + vues logs, rapport, historique, puis l'interface (ST1, ST2, ST4, ST6).
-3. ✋ STOP démo MVP, puis documentation (étape 6) et livraison (étape 7).
+1. ✋ STOP démo MVP.
+2. Documentation (étape 6) puis livraison (étape 7).

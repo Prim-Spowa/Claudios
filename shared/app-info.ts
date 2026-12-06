@@ -15,6 +15,7 @@ export const IPC_CHANNELS = {
   workflowSave: 'workflow:save',
   runStart: 'run:start',
   runStop: 'run:stop',
+  pickFolder: 'dialog:pick-folder',
   runEvent: 'run:event',
   runsList: 'runs:list',
   runsReport: 'runs:report',

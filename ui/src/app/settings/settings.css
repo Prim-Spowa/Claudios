@@ -1,0 +1,16 @@
+:host { display: block; height: 100%; overflow: auto; }
+.settings { padding: 16px; max-width: 900px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #5b6573; margin: 18px 0 6px; }
+.row { display: flex; gap: 8px; }
+input { flex: 1; padding: 6px 8px; font: inherit; border: 1px solid #cfd5dc; border-radius: 4px; }
+button { font: inherit; padding: 6px 12px; border: 1px solid #cfd5dc; background: #fff; border-radius: 6px; cursor: pointer; }
+.hint { color: #6b7280; font-size: 13px; }
+.ok { color: #166534; font-size: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e5e7eb; }
+.detail { color: #6b7280; font-size: 12px; }
+.badge { font-size: 11px; padding: 1px 8px; border-radius: 10px; background: #e5e7eb; }
+.badge.ready { background: #dcfce7; color: #166534; }
+.badge.entry-missing, .badge.no-projects-dir { background: #fef3c7; color: #92400e; }
+.badge.folder-missing, .badge.unavailable { background: #fee2e2; color: #991b1b; }
+code { background: #eef0f3; padding: 0 4px; border-radius: 3px; }

@@ -1,0 +1,32 @@
+<div class="history">
+  <aside>
+    <div class="head"><h2>Exécutions</h2><button type="button" (click)="refresh()">Actualiser</button></div>
+    @if (runs().length === 0) { <p class="hint">Aucune exécution pour l'instant.</p> }
+    <ul>
+      @for (r of runs(); track r.runId) {
+        <li>
+          <button type="button" class="run" [class.active]="selectedId() === r.runId" [attr.data-run]="r.runId" (click)="open(r.runId)">
+            <strong>{{ r.workflowName }}</strong>
+            <span class="badge" [class]="r.status">{{ statusLabel[r.status] }}</span>
+            <span class="sub">{{ date(r.startedAt) }} · {{ duration(r.durationMs) }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </aside>
+  <section>
+    @if (report(); as r) {
+      <app-report-view [report]="r" (openLog)="openLog($event)" />
+      @if (log(); as l) {
+        <div class="log-head">
+          <strong>{{ l.file }}</strong>
+          @if (l.truncated) { <span class="note">Fin du fichier uniquement ({{ l.size }} octets au total).</span> }
+          <button type="button" class="link" (click)="reveal()">Ouvrir le fichier complet</button>
+        </div>
+        <pre class="out" aria-label="Journal">{{ l.text }}</pre>
+      }
+    } @else {
+      <p class="hint">Choisissez une exécution pour voir son rapport et ses journaux.</p>
+    }
+  </section>
+</div>

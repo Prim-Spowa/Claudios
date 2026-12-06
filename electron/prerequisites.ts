@@ -15,13 +15,15 @@ export interface Missing {
   toolId: string;
   /** Étapes du workflow qui en ont besoin. */
   stepIds: string[];
-  kind: 'projects-dir' | 'folder-missing' | 'not-built' | 'unavailable' | 'node' | 'claude';
+  kind: 'target-dir' | 'projects-dir' | 'folder-missing' | 'not-built' | 'unavailable' | 'node' | 'claude';
   message: string;
 }
 
 export interface PrerequisiteOptions {
   projectsDir: string | null;
   claudeCommand?: ClaudeCommand;
+  /** Dossier cible choisi pour le lancement : doit exister. */
+  targetDir?: string;
   /** Variables d'environnement utilisées pour chercher `node` et `claude` (tests). */
   env?: NodeJS.ProcessEnv;
 }
@@ -40,6 +42,13 @@ function usedTools(wf: Workflow): Map<string, string[]> {
 export async function checkPrerequisites(wf: Workflow, opts: PrerequisiteOptions): Promise<Missing[]> {
   const missing: Missing[] = [];
   const used = usedTools(wf);
+
+  if (opts.targetDir !== undefined) {
+    const isDir = await fs.stat(opts.targetDir).then((st) => st.isDirectory(), () => false);
+    if (!isDir) {
+      missing.push({ toolId: 'dossier-cible', stepIds: [], kind: 'target-dir', message: `Le dossier cible est introuvable : ${opts.targetDir}` });
+    }
+  }
 
   for (const [toolId, stepIds] of used) {
     const tool = getTool(toolId);

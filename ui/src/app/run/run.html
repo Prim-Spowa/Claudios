@@ -1,0 +1,53 @@
+<div class="run">
+  <header class="bar">
+    <label class="target">Dossier cible
+      <input type="text" [value]="targetDir()" placeholder="Dossier de travail de toutes les étapes" (change)="setTarget($any($event.target).value)" />
+    </label>
+    <button type="button" (click)="pickTarget()">Choisir…</button>
+    <button type="button" class="primary" [disabled]="!canLaunch()" (click)="launch()">▶ Lancer</button>
+    <button type="button" class="danger" [disabled]="!running()" (click)="stop()">■ Arrêter</button>
+    @if (running()) { <span class="live">en cours…</span> }
+  </header>
+
+  @if (issues().length > 0) {
+    <div class="issues" role="alert">
+      @for (i of issues(); track $index) { <div>{{ i }}</div> }
+    </div>
+  }
+
+  @if (entries().length > 0) {
+    <div class="body">
+      <ul class="steps" aria-label="Étapes">
+        @for (e of entries(); track e.key) {
+          <li>
+            <button type="button" class="step" [class.active]="selectedKey() === e.key" [attr.data-step]="e.key" [attr.data-state]="e.state" (click)="select(e.key)">
+              <span class="dot" [class]="e.state"></span>
+              <span class="label">{{ e.label }}</span>
+              <span class="state">{{ stateLabel[e.state] }}</span>
+              @if (e.durationMs !== undefined) { <span class="dur">{{ duration(e.durationMs) }}</span> }
+            </button>
+            @if (e.reason && (e.state === 'failed' || e.state === 'skipped')) { <div class="reason">{{ e.reason }}</div> }
+          </li>
+        }
+      </ul>
+      <section class="log">
+        @if (selectedEntry(); as s) {
+          <div class="log-head">
+            <strong>{{ s.label }}</strong>
+            @if (truncated()[s.key]) {
+              <span class="note">Affichage limité aux derniers {{ 100 }} Ko.</span>
+              <button type="button" class="link" (click)="reveal()">Ouvrir le fichier complet</button>
+            }
+          </div>
+          <pre class="out" aria-label="Journal de l'étape">{{ selectedLog() }}</pre>
+        } @else {
+          <p class="hint">Sélectionnez une étape pour voir son journal.</p>
+        }
+      </section>
+    </div>
+  } @else if (!report()) {
+    <p class="hint empty">Réglez le dossier cible puis lancez le workflow. Les étapes et leurs journaux s'affichent ici en direct.</p>
+  }
+
+  @if (report(); as r) { <app-report-view [report]="r" /> }
+</div>

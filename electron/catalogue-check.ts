@@ -5,13 +5,9 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { CATALOGUE, type ToolDefinition } from '../shared/catalogue';
+import type { ToolStatus } from '../shared/api-types';
 
-export type ToolStatus =
-  | { id: string; state: 'ready'; entryPath?: string }
-  | { id: string; state: 'unavailable'; message: string }
-  | { id: string; state: 'no-projects-dir'; message: string }
-  | { id: string; state: 'folder-missing'; message: string }
-  | { id: string; state: 'entry-missing'; message: string };
+export type { ToolStatus };
 
 async function isFile(p: string): Promise<boolean> {
   try { return (await fs.stat(p)).isFile(); } catch { return false; }

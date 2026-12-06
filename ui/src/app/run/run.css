@@ -1,0 +1,32 @@
+:host { display: block; height: 100%; overflow: auto; }
+.run { padding: 12px 16px; }
+.bar { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.target { flex: 1; min-width: 240px; font-size: 12px; color: #374151; }
+.target input { display: block; width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; border: 1px solid #cfd5dc; border-radius: 4px; margin-top: 3px; }
+button { font: inherit; padding: 6px 12px; border: 1px solid #cfd5dc; background: #fff; border-radius: 6px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.primary { background: #16a34a; color: #fff; border-color: #15803d; }
+button.danger { color: #b91c1c; border-color: #fca5a5; }
+button.link { border: 0; background: none; color: #2563eb; text-decoration: underline; padding: 0 6px; }
+.live { color: #1d4ed8; font-size: 12px; }
+.issues { margin: 10px 0; padding: 8px 12px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 6px; font-size: 13px; }
+.body { display: grid; grid-template-columns: 300px 1fr; gap: 12px; margin-top: 12px; }
+.steps { list-style: none; margin: 0; padding: 0; }
+.step { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; margin: 2px 0; }
+.step.active { border-color: #2563eb; background: #eff6ff; }
+.label { flex: 1; }
+.state, .dur { font-size: 11px; color: #6b7280; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #9ca3af; flex: none; }
+.dot.running { background: #2563eb; animation: pulse 1s infinite; }
+.dot.success { background: #16a34a; }
+.dot.failed { background: #dc2626; }
+.dot.stopped { background: #d97706; }
+.dot.skipped { background: #d1d5db; }
+@keyframes pulse { 50% { opacity: .35; } }
+.reason { font-size: 11px; color: #6b7280; margin: 0 0 4px 26px; }
+.log { min-width: 0; }
+.log-head { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.note { font-size: 11px; color: #92400e; }
+.out { margin: 0; padding: 10px; background: #0f172a; color: #e2e8f0; border-radius: 6px; min-height: 240px; max-height: 420px; overflow: auto; font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+.hint { color: #6b7280; font-size: 13px; }
+.empty { margin-top: 24px; }
