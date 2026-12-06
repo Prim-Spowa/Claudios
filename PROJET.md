@@ -32,8 +32,9 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 ## Avancement des stories
 - ST0 socle : fait (Electron + Angular 22 + Vitest, build et tests verts ; Electron non lancé ici, pas d'écran).
 
+- ST3 catalogue : fait côté logique (catalogue fermé, construction d'arguments sans shell, réglage dossier des projets, vérification, IPC). Reste : palette dans l'éditeur (avec ST1) et commande CLI d'agentgate (A1, branche sur Prim-Spowa/agentgate, à faire ; agentgate est « indisponible » en attendant).
+
 ## Prochaines actions
 
-1. ST3 catalogue des outils (+ commande CLI pour agentgate, A1).
-2. ST5 modèle + YAML, puis ST7 à ST11 (moteur), ST13/ST12, ST14 à ST16, puis l'interface (ST1, ST2, ST4, ST6).
+1. ST5 modèle + YAML, puis ST7 à ST11 (moteur), ST13/ST12, ST14 à ST16, puis l'interface (ST1, ST2, ST4, ST6).
 3. ✋ STOP démo MVP, puis documentation (étape 6) et livraison (étape 7).

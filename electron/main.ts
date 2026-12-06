@@ -4,6 +4,9 @@
  */
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import path from 'node:path';
+import { CATALOGUE } from '../shared/catalogue';
+import { checkCatalogue } from './catalogue-check';
+import { loadSettings, saveSettings } from './settings';
 import { APP_NAME, IPC_CHANNELS, type AppInfo } from '../shared/app-info';
 
 function createWindow(): BrowserWindow {
@@ -39,6 +42,22 @@ ipcMain.handle(IPC_CHANNELS.appInfo, (): AppInfo => ({
   version: app.getVersion(),
   platform: process.platform,
 }));
+
+const settingsFile = (): string => path.join(app.getPath('userData'), 'settings.json');
+
+ipcMain.handle(IPC_CHANNELS.settingsGet, () => loadSettings(settingsFile()));
+
+ipcMain.handle(IPC_CHANNELS.settingsSetProjectsDir, async (_e, dir: unknown) => {
+  if (typeof dir !== 'string' || dir.trim() === '') throw new Error('Dossier invalide.');
+  await saveSettings(settingsFile(), { projectsDir: dir });
+  return loadSettings(settingsFile());
+});
+
+/** Catalogue (définitions) + état de chaque outil selon le dossier des projets. */
+ipcMain.handle(IPC_CHANNELS.catalogueList, async () => {
+  const { projectsDir } = await loadSettings(settingsFile());
+  return { tools: CATALOGUE, statuses: await checkCatalogue(projectsDir) };
+});
 
 void app.whenReady().then(() => {
   createWindow();

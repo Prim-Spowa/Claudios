@@ -7,6 +7,9 @@ export const WORKFLOW_FORMAT_VERSION = 1;
 /** Canaux IPC autorisés (liste blanche) entre l'interface et le processus principal. */
 export const IPC_CHANNELS = {
   appInfo: 'app:info',
+  catalogueList: 'catalogue:list',
+  settingsGet: 'settings:get',
+  settingsSetProjectsDir: 'settings:set-projects-dir',
 } as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];
