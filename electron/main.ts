@@ -9,6 +9,8 @@ import { checkCatalogue } from './catalogue-check';
 import { loadSettings, saveSettings } from './settings';
 import { freeFileId, listWorkflows, loadWorkflow, saveWorkflow } from './workflow-store';
 import type { Workflow } from '../shared/workflow';
+import { RunManager } from './run-manager';
+import { createProcessExecutor } from './engine/process-executor';
 import { APP_NAME, IPC_CHANNELS, type AppInfo } from '../shared/app-info';
 
 function createWindow(): BrowserWindow {
@@ -75,12 +77,29 @@ ipcMain.handle(IPC_CHANNELS.workflowSave, async (_e, wf: Workflow, fileId?: stri
   return saveWorkflow(workflowsDir(), id, wf);
 });
 
+/** Exécution : le moteur tourne ici, l'interface reçoit les événements (canal `run:event`). */
+const runManager = new RunManager(
+  () => createProcessExecutor({ projectsDir: currentProjectsDir }),
+  (runId, event) => {
+    for (const w of BrowserWindow.getAllWindows()) w.webContents.send(IPC_CHANNELS.runEvent, runId, event);
+  },
+);
+let currentProjectsDir: string | null = null;
+
+ipcMain.handle(IPC_CHANNELS.runStart, async (_e, wf: Workflow) => {
+  currentProjectsDir = (await loadSettings(settingsFile())).projectsDir;
+  return runManager.start(wf);
+});
+ipcMain.handle(IPC_CHANNELS.runStop, () => runManager.stop());
+
 void app.whenReady().then(() => {
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
+
+app.on('before-quit', () => { runManager.stop(); });
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

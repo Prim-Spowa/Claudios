@@ -9,5 +9,12 @@ contextBridge.exposeInMainWorld('claudios', {
   listWorkflows: (): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.workflowList),
   loadWorkflow: (fileId: string): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.workflowLoad, fileId),
   saveWorkflow: (wf: unknown, fileId?: string): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.workflowSave, wf, fileId),
+  startRun: (wf: unknown): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.runStart, wf),
+  stopRun: (): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.runStop),
+  onRunEvent: (cb: (runId: string, event: unknown) => void): (() => void) => {
+    const h = (_e: unknown, runId: string, event: unknown): void => cb(runId, event);
+    ipcRenderer.on(IPC_CHANNELS.runEvent, h);
+    return () => { ipcRenderer.removeListener(IPC_CHANNELS.runEvent, h); };
+  },
   getAppInfo: (): Promise<AppInfo> => ipcRenderer.invoke(IPC_CHANNELS.appInfo),
 });

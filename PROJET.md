@@ -36,7 +36,11 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 
 - ST5 modèle + YAML : fait (types, validation avec chemins précis, lecture sûre, écriture lisible, aller-retour testé, stockage atomique, IPC). Format v1 implémenté tel que proposé (A5 : `loop.max` 1 à 20, défaut 3). Reste : ouverture/enregistrement dans l'interface (avec ST1).
 
+- ST7 à ST11 moteur : fait (séquence, parallèle avec limite 3 par défaut, arrêt avec `tree-kill` sans orphelin testé, conditions `when`, boucles bornées, runner sans shell, gestion `.cmd` Windows testée par simulation, gestionnaire d'exécution + IPC). Non testé sur Windows réel (sandbox Linux).
+- Règles du moteur décidées (à relire dans la documentation) : échec non géré = aucune étape suivante en `when: failure` → workflow interrompu, étapes `always` exécutées quand même, statut « échoué » ; un tour de boucle est en échec si une étape du groupe a échoué (même corrigée par une étape `failure`) ; limite de boucle atteinte = boucle en échec.
+- Point ouvert : dossier de travail des outils (ex. PRAtlas s'exécute « depuis la racine du dépôt analysé »). Aujourd'hui : dossier du projet outil, sauf paramètres `--repo`. Proposition : champ `workdir` optionnel dans le YAML ou choisi au lancement (ST6).
+
 ## Prochaines actions
 
-1. ST7 à ST11 (moteur), ST13/ST12, ST14 à ST16, puis l'interface (ST1, ST2, ST4, ST6).
+1. ST13 étape Claude Code (spike flags/permissions) et ST12 prérequis, ST13/ST12, ST14 à ST16, puis l'interface (ST1, ST2, ST4, ST6).
 3. ✋ STOP démo MVP, puis documentation (étape 6) et livraison (étape 7).

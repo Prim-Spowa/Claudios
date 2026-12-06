@@ -13,6 +13,9 @@ export const IPC_CHANNELS = {
   workflowList: 'workflow:list',
   workflowLoad: 'workflow:load',
   workflowSave: 'workflow:save',
+  runStart: 'run:start',
+  runStop: 'run:stop',
+  runEvent: 'run:event',
 } as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];
