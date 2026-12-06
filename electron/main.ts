@@ -11,6 +11,7 @@ import { freeFileId, listWorkflows, loadWorkflow, saveWorkflow } from './workflo
 import type { Workflow } from '../shared/workflow';
 import { RunManager } from './run-manager';
 import { createProcessExecutor } from './engine/process-executor';
+import { checkPrerequisites, missingToIssues } from './prerequisites';
 import { APP_NAME, IPC_CHANNELS, type AppInfo } from '../shared/app-info';
 
 function createWindow(): BrowserWindow {
@@ -83,6 +84,8 @@ const runManager = new RunManager(
   (runId, event) => {
     for (const w of BrowserWindow.getAllWindows()) w.webContents.send(IPC_CHANNELS.runEvent, runId, event);
   },
+  undefined,
+  async (wf) => missingToIssues(await checkPrerequisites(wf, { projectsDir: currentProjectsDir })),
 );
 let currentProjectsDir: string | null = null;
 

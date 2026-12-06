@@ -40,7 +40,10 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 - Règles du moteur décidées (à relire dans la documentation) : échec non géré = aucune étape suivante en `when: failure` → workflow interrompu, étapes `always` exécutées quand même, statut « échoué » ; un tour de boucle est en échec si une étape du groupe a échoué (même corrigée par une étape `failure`) ; limite de boucle atteinte = boucle en échec.
 - Point ouvert : dossier de travail des outils (ex. PRAtlas s'exécute « depuis la racine du dépôt analysé »). Aujourd'hui : dossier du projet outil, sauf paramètres `--repo`. Proposition : champ `workdir` optionnel dans le YAML ou choisi au lancement (ST6).
 
+- ST13 Claude Code : fait avec un faux `claude` (permissions `dontAsk` + liste d'outils explicite, lecture seule par défaut, consigne sur l'entrée standard, délai et budget par bloc, erreurs claires). **Spike réel : les options et la sortie `stream-json` sont validées (v2.1.337), mais le conteneur n'est pas connecté à un compte Claude : un vrai lancement complet reste à faire sur ton poste.**
+- ST12 prérequis : fait (projet absent / non compilé / dossier non réglé / Node / Claude Code / agentgate), lancement refusé avec la liste.
+
 ## Prochaines actions
 
-1. ST13 étape Claude Code (spike flags/permissions) et ST12 prérequis, ST13/ST12, ST14 à ST16, puis l'interface (ST1, ST2, ST4, ST6).
+1. ST14 à ST16 (logs, rapport, historique), puis l'interface (ST1, ST2, ST4, ST6).
 3. ✋ STOP démo MVP, puis documentation (étape 6) et livraison (étape 7).

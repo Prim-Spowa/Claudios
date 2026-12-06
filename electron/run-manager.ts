@@ -16,20 +16,30 @@ export class RunManager {
   private controller: AbortController | null = null;
   private current: Promise<RunResult> | null = null;
   private seq = 0;
+  private starting = false;
 
   constructor(
     private readonly makeExecutor: () => StepExecutor,
     private readonly send: (runId: string, event: EngineEvent) => void,
     private readonly maxParallel?: number,
+    /** Vérification des prérequis avant lancement : renvoie la liste des problèmes (vide si tout est prêt). */
+    private readonly checkPrerequisites?: (wf: Workflow) => Promise<Issue[]>,
   ) {}
 
-  get running(): boolean { return this.controller !== null; }
+  get running(): boolean { return this.controller !== null || this.starting; }
 
   /** Lance un workflow. Refuse si une exécution est déjà en cours ou si le workflow est incomplet. */
-  start(wf: Workflow): StartResult {
-    if (this.controller) return { ok: false, issues: [{ path: '', message: 'Une exécution est déjà en cours.' }] };
+  async start(wf: Workflow): Promise<StartResult> {
+    if (this.starting || this.controller) return { ok: false, issues: [{ path: '', message: 'Une exécution est déjà en cours.' }] };
     const check = validateForRun(wf);
     if (!check.ok) return check;
+    this.starting = true;
+    try {
+      const missing = (await this.checkPrerequisites?.(check.value)) ?? [];
+      if (missing.length > 0) return { ok: false, issues: missing };
+    } finally {
+      this.starting = false;
+    }
 
     const runId = `run-${Date.now()}-${++this.seq}`;
     const controller = new AbortController();

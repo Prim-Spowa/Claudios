@@ -159,6 +159,13 @@ export const CATALOGUE: readonly ToolDefinition[] = [
     available: true,
     params: [
       { key: 'prompt', label: 'Consigne', type: 'string', required: true, freeText: true },
+      // Permissions les plus strictes par défaut (A3) : lecture seule. « edition » autorise Edit et Write.
+      { key: 'mode', label: 'Permissions', type: 'enum', options: ['lecture-seule', 'edition'], default: 'lecture-seule' },
+      // Outils supplémentaires autorisés, ex. « Bash(npm test:*) ». Tout le reste est refusé sans question.
+      { key: 'allowedTools', label: 'Outils autorisés en plus', type: 'list', freeText: true },
+      path('dir', 'Dossier cible'),
+      { key: 'timeoutMinutes', label: 'Délai maximal (minutes)', type: 'number', min: 1, max: 240, default: 15 },
+      { key: 'maxBudgetUsd', label: 'Budget maximal (USD)', type: 'number', min: 0.1, max: 100, default: 2 },
     ],
   },
 ];

@@ -8,6 +8,7 @@ import type { ToolStep } from '../../shared/workflow';
 import { checkTool } from '../catalogue-check';
 import type { ExecContext, ExecOutcome, StepExecutor } from './engine';
 import { runProcess } from './runner';
+import { createClaudeExecutor, type ClaudeCommand } from './claude-executor';
 
 export interface ProcessExecutorOptions {
   /** Dossier qui contient les projets Prim-Spowa (A2). */
@@ -16,8 +17,10 @@ export interface ProcessExecutorOptions {
   cwd?: string;
   /** Exécutable Node (par défaut `node`, cherché dans le PATH). */
   nodePath?: string;
-  /** Exécuteur des étapes Claude Code (ST13). */
+  /** Exécuteur des étapes Claude Code (ST13) ; par défaut, l'adaptateur réel. */
   claudeExecutor?: StepExecutor;
+  /** Commande `claude` à utiliser à la place de celle du PATH (tests). */
+  claudeCommand?: ClaudeCommand;
   killGraceMs?: number;
 }
 
@@ -27,9 +30,12 @@ export function createProcessExecutor(opts: ProcessExecutorOptions): StepExecuto
     if (!tool) return { exitCode: null, error: `Outil inconnu « ${step.tool} ».` };
 
     if (tool.kind === 'claude-code') {
-      return opts.claudeExecutor
-        ? opts.claudeExecutor(step, ctx)
-        : { exitCode: null, error: 'Les étapes Claude Code ne sont pas encore disponibles.' };
+      const exec = opts.claudeExecutor ?? createClaudeExecutor({
+        ...(opts.cwd ?? opts.projectsDir ? { cwd: (opts.cwd ?? opts.projectsDir)! } : {}),
+        ...(opts.claudeCommand ? { command: opts.claudeCommand } : {}),
+        ...(opts.killGraceMs !== undefined ? { killGraceMs: opts.killGraceMs } : {}),
+      });
+      return exec(step, ctx);
     }
 
     const status = await checkTool(tool, opts.projectsDir);
