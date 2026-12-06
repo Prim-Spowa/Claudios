@@ -7,6 +7,8 @@ import path from 'node:path';
 import { CATALOGUE } from '../shared/catalogue';
 import { checkCatalogue } from './catalogue-check';
 import { loadSettings, saveSettings } from './settings';
+import { freeFileId, listWorkflows, loadWorkflow, saveWorkflow } from './workflow-store';
+import type { Workflow } from '../shared/workflow';
 import { APP_NAME, IPC_CHANNELS, type AppInfo } from '../shared/app-info';
 
 function createWindow(): BrowserWindow {
@@ -57,6 +59,20 @@ ipcMain.handle(IPC_CHANNELS.settingsSetProjectsDir, async (_e, dir: unknown) => 
 ipcMain.handle(IPC_CHANNELS.catalogueList, async () => {
   const { projectsDir } = await loadSettings(settingsFile());
   return { tools: CATALOGUE, statuses: await checkCatalogue(projectsDir) };
+});
+
+/** Dossier des workflows dans le dossier de données de l'application. */
+const workflowsDir = (): string => path.join(app.getPath('userData'), 'workflows');
+
+ipcMain.handle(IPC_CHANNELS.workflowList, () => listWorkflows(workflowsDir()));
+
+ipcMain.handle(IPC_CHANNELS.workflowLoad, (_e, fileId: unknown) =>
+  loadWorkflow(workflowsDir(), String(fileId)));
+
+/** Enregistre un workflow ; sans `fileId`, un nouveau fichier est créé d'après le nom. */
+ipcMain.handle(IPC_CHANNELS.workflowSave, async (_e, wf: Workflow, fileId?: string) => {
+  const id = typeof fileId === 'string' && fileId !== '' ? fileId : await freeFileId(workflowsDir(), String(wf?.name ?? ''));
+  return saveWorkflow(workflowsDir(), id, wf);
 });
 
 void app.whenReady().then(() => {

@@ -10,6 +10,9 @@ export const IPC_CHANNELS = {
   catalogueList: 'catalogue:list',
   settingsGet: 'settings:get',
   settingsSetProjectsDir: 'settings:set-projects-dir',
+  workflowList: 'workflow:list',
+  workflowLoad: 'workflow:load',
+  workflowSave: 'workflow:save',
 } as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];

@@ -14,6 +14,6 @@
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["shared/**/*.ts", "electron/**/*.ts", "test/**/*.ts", "vitest.config.ts"],
+  "include": ["shared/**/*.ts", "electron/**/*.ts", "test/**/*.ts", "vitest.config.mts"],
   "exclude": ["node_modules", "dist", "ui"]
 }

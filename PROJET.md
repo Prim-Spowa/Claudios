@@ -34,7 +34,9 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 
 - ST3 catalogue : fait côté logique (catalogue fermé, construction d'arguments sans shell, réglage dossier des projets, vérification, IPC). Reste : palette dans l'éditeur (avec ST1) et commande CLI d'agentgate (A1, branche sur Prim-Spowa/agentgate, à faire ; agentgate est « indisponible » en attendant).
 
+- ST5 modèle + YAML : fait (types, validation avec chemins précis, lecture sûre, écriture lisible, aller-retour testé, stockage atomique, IPC). Format v1 implémenté tel que proposé (A5 : `loop.max` 1 à 20, défaut 3). Reste : ouverture/enregistrement dans l'interface (avec ST1).
+
 ## Prochaines actions
 
-1. ST5 modèle + YAML, puis ST7 à ST11 (moteur), ST13/ST12, ST14 à ST16, puis l'interface (ST1, ST2, ST4, ST6).
+1. ST7 à ST11 (moteur), ST13/ST12, ST14 à ST16, puis l'interface (ST1, ST2, ST4, ST6).
 3. ✋ STOP démo MVP, puis documentation (étape 6) et livraison (étape 7).

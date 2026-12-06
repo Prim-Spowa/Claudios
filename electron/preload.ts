@@ -6,5 +6,8 @@ contextBridge.exposeInMainWorld('claudios', {
   listCatalogue: (): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.catalogueList),
   getSettings: (): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.settingsGet),
   setProjectsDir: (dir: string): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.settingsSetProjectsDir, dir),
+  listWorkflows: (): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.workflowList),
+  loadWorkflow: (fileId: string): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.workflowLoad, fileId),
+  saveWorkflow: (wf: unknown, fileId?: string): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.workflowSave, wf, fileId),
   getAppInfo: (): Promise<AppInfo> => ipcRenderer.invoke(IPC_CHANNELS.appInfo),
 });
