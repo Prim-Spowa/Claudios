@@ -1,0 +1,42 @@
+{
+  "name": "claudios",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Logiciel Windows pour créer et lancer des workflows qui enchaînent les projets Prim-Spowa et Claude Code",
+  "main": "dist/electron/main.cjs",
+  "scripts": {
+    "postinstall": "node scripts/npm-ui.mjs install",
+    "build:electron": "node scripts/build-electron.mjs",
+    "build:ui": "node scripts/npm-ui.mjs run build",
+    "build": "npm run build:ui && npm run build:electron",
+    "dev": "node scripts/dev.mjs",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "test:ui": "node scripts/npm-ui.mjs test -- --watch=false",
+    "test:all": "npm test && npm run test:ui",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "npm run typecheck",
+    "dist": "npm run build && electron-builder --win nsis --x64 --publish never"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "tree-kill": "^1.2.2",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.2",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "fr.primspowa.claudios",
+    "productName": "Claudios",
+    "files": ["dist/electron/**/*", "ui/dist/**/*", "package.json"],
+    "win": { "target": "nsis" }
+  }
+}

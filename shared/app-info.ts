@@ -1,0 +1,18 @@
+/** Informations d'application partagées entre le processus principal et l'interface. */
+export const APP_NAME = 'Claudios';
+
+/** Version du format des fichiers workflow (champ `version` du YAML). */
+export const WORKFLOW_FORMAT_VERSION = 1;
+
+/** Canaux IPC autorisés (liste blanche) entre l'interface et le processus principal. */
+export const IPC_CHANNELS = {
+  appInfo: 'app:info',
+} as const;
+
+export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];
+
+export interface AppInfo {
+  name: string;
+  version: string;
+  platform: string;
+}
