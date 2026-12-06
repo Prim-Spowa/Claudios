@@ -16,6 +16,11 @@ export const IPC_CHANNELS = {
   runStart: 'run:start',
   runStop: 'run:stop',
   runEvent: 'run:event',
+  runsList: 'runs:list',
+  runsReport: 'runs:report',
+  runsLogs: 'runs:logs',
+  runsLogRead: 'runs:log-read',
+  runsReveal: 'runs:reveal',
 } as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];

@@ -12,6 +12,8 @@ import type { Workflow } from '../shared/workflow';
 import { RunManager } from './run-manager';
 import { createProcessExecutor } from './engine/process-executor';
 import { checkPrerequisites, missingToIssues } from './prerequisites';
+import { RunJournal } from './journal';
+import { OutputBatcher } from './output-batcher';
 import { APP_NAME, IPC_CHANNELS, type AppInfo } from '../shared/app-info';
 
 function createWindow(): BrowserWindow {
@@ -78,15 +80,20 @@ ipcMain.handle(IPC_CHANNELS.workflowSave, async (_e, wf: Workflow, fileId?: stri
   return saveWorkflow(workflowsDir(), id, wf);
 });
 
+/** Journal des exécutions (logs, rapports, historique) dans le dossier de données. */
+const journal = new RunJournal(path.join(app.getPath('userData'), 'runs'));
+const batcher = new OutputBatcher((runId, event) => {
+  for (const w of BrowserWindow.getAllWindows()) w.webContents.send(IPC_CHANNELS.runEvent, runId, event);
+});
+
 /** Exécution : le moteur tourne ici, l'interface reçoit les événements (canal `run:event`). */
-const runManager = new RunManager(
-  () => createProcessExecutor({ projectsDir: currentProjectsDir }),
-  (runId, event) => {
-    for (const w of BrowserWindow.getAllWindows()) w.webContents.send(IPC_CHANNELS.runEvent, runId, event);
-  },
-  undefined,
-  async (wf) => missingToIssues(await checkPrerequisites(wf, { projectsDir: currentProjectsDir })),
-);
+const runManager = new RunManager({
+  makeExecutor: () => createProcessExecutor({ projectsDir: currentProjectsDir }),
+  send: (runId, event) => { journal.handle(runId, event); batcher.push(runId, event); },
+  checkPrerequisites: async (wf) => missingToIssues(await checkPrerequisites(wf, { projectsDir: currentProjectsDir })),
+  onBegin: (runId, wf) => { void journal.begin(runId, wf); },
+  onEnd: () => { batcher.flush(); void journal.flush().then(() => journal.prune()); },
+});
 let currentProjectsDir: string | null = null;
 
 ipcMain.handle(IPC_CHANNELS.runStart, async (_e, wf: Workflow) => {
@@ -94,6 +101,18 @@ ipcMain.handle(IPC_CHANNELS.runStart, async (_e, wf: Workflow) => {
   return runManager.start(wf);
 });
 ipcMain.handle(IPC_CHANNELS.runStop, () => runManager.stop());
+
+// Historique : rapports et logs lus depuis le disque (source de vérité).
+ipcMain.handle(IPC_CHANNELS.runsList, () => journal.listRuns());
+ipcMain.handle(IPC_CHANNELS.runsReport, (_e, runId: unknown) => journal.readReport(String(runId)));
+ipcMain.handle(IPC_CHANNELS.runsLogs, (_e, runId: unknown) => journal.listLogs(String(runId)));
+ipcMain.handle(IPC_CHANNELS.runsLogRead, (_e, runId: unknown, file: unknown) => journal.readLog(String(runId), String(file)));
+/** Ouvre le dossier contenant le fichier de log complet. */
+ipcMain.handle(IPC_CHANNELS.runsReveal, async (_e, runId: unknown, file: unknown) => {
+  const log = await journal.readLog(String(runId), String(file), 1);
+  if (log) shell.showItemInFolder(log.path);
+  return log !== null;
+});
 
 void app.whenReady().then(() => {
   createWindow();

@@ -12,45 +12,53 @@ export type StartResult =
   | { ok: true; runId: string }
   | { ok: false; issues: Issue[] };
 
+export interface RunManagerOptions {
+  makeExecutor: () => StepExecutor;
+  /** Reçoit chaque événement du moteur (vers l'interface et le journal). */
+  send: (runId: string, event: EngineEvent) => void;
+  maxParallel?: number;
+  /** Vérification des prérequis avant lancement : renvoie la liste des problèmes (vide si tout est prêt). */
+  checkPrerequisites?: (wf: Workflow) => Promise<Issue[]>;
+  /** Appelé juste avant le démarrage du moteur (création du dossier d'exécution). */
+  onBegin?: (runId: string, wf: Workflow) => void;
+  /** Appelé à la fin de l'exécution, après le dernier événement. */
+  onEnd?: (runId: string, result: RunResult) => void;
+}
+
 export class RunManager {
   private controller: AbortController | null = null;
   private current: Promise<RunResult> | null = null;
   private seq = 0;
   private starting = false;
 
-  constructor(
-    private readonly makeExecutor: () => StepExecutor,
-    private readonly send: (runId: string, event: EngineEvent) => void,
-    private readonly maxParallel?: number,
-    /** Vérification des prérequis avant lancement : renvoie la liste des problèmes (vide si tout est prêt). */
-    private readonly checkPrerequisites?: (wf: Workflow) => Promise<Issue[]>,
-  ) {}
+  constructor(private readonly o: RunManagerOptions) {}
 
   get running(): boolean { return this.controller !== null || this.starting; }
 
-  /** Lance un workflow. Refuse si une exécution est déjà en cours ou si le workflow est incomplet. */
+  /** Lance un workflow. Refuse si une exécution est déjà en cours, si le workflow est incomplet ou si un prérequis manque. */
   async start(wf: Workflow): Promise<StartResult> {
-    if (this.starting || this.controller) return { ok: false, issues: [{ path: '', message: 'Une exécution est déjà en cours.' }] };
+    if (this.running) return { ok: false, issues: [{ path: '', message: 'Une exécution est déjà en cours.' }] };
     const check = validateForRun(wf);
     if (!check.ok) return check;
     this.starting = true;
     try {
-      const missing = (await this.checkPrerequisites?.(check.value)) ?? [];
+      const missing = (await this.o.checkPrerequisites?.(check.value)) ?? [];
       if (missing.length > 0) return { ok: false, issues: missing };
+      const runId = `run-${Date.now()}-${++this.seq}`;
+      const controller = new AbortController();
+      this.controller = controller;
+      this.o.onBegin?.(runId, check.value);
+      this.current = runWorkflow(check.value, {
+        executor: this.o.makeExecutor(),
+        signal: controller.signal,
+        ...(this.o.maxParallel !== undefined ? { maxParallel: this.o.maxParallel } : {}),
+        onEvent: (e) => this.o.send(runId, e),
+      }).then((result) => { this.o.onEnd?.(runId, result); return result; })
+        .finally(() => { this.controller = null; });
+      return { ok: true, runId };
     } finally {
       this.starting = false;
     }
-
-    const runId = `run-${Date.now()}-${++this.seq}`;
-    const controller = new AbortController();
-    this.controller = controller;
-    this.current = runWorkflow(check.value, {
-      executor: this.makeExecutor(),
-      signal: controller.signal,
-      ...(this.maxParallel !== undefined ? { maxParallel: this.maxParallel } : {}),
-      onEvent: (e) => this.send(runId, e),
-    }).finally(() => { this.controller = null; });
-    return { ok: true, runId };
   }
 
   /** Demande l'arrêt ; renvoie faux s'il n'y a rien à arrêter. */

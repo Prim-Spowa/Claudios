@@ -79,6 +79,7 @@ function record(sh: Shared, run: StepRun, emitState = true): void {
       type: 'step-state', at: sh.now(), stepId: run.stepId, state: run.state,
       ...(run.iteration !== undefined ? { iteration: run.iteration } : {}),
       ...(run.reason ? { reason: run.reason } : {}),
+      run,
     });
   }
 }
@@ -215,7 +216,9 @@ async function runLoop(step: LoopStep, sh: Shared, outerIteration?: number): Pro
 
   for (let turn = 1; turn <= max; turn++) {
     if (sh.signal.aborted) { state = 'stopped'; reason = 'arrêtée par l\'utilisateur'; break; }
-    sh.emit({ type: 'step-state', at: sh.now(), stepId: step.id, state: 'running', iteration: turn, reason: `tour ${turn}/${max}` });
+    const turnRun: StepRun = { stepId: step.id, state: 'running', iteration: turn, startedAt, reason: `tour ${turn}/${max}` };
+    setState(sh, turnRun);
+    sh.emit({ type: 'step-state', at: sh.now(), stepId: step.id, state: 'running', iteration: turn, reason: turnRun.reason!, run: turnRun });
     await runGraph(steps, sh, turn);
     if (sh.signal.aborted) { state = 'stopped'; reason = `arrêtée au tour ${turn}/${max}`; break; }
     // Un tour « réussit » si aucune étape du groupe n'a échoué, même si une étape de secours

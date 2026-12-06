@@ -43,7 +43,9 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 - ST13 Claude Code : fait avec un faux `claude` (permissions `dontAsk` + liste d'outils explicite, lecture seule par défaut, consigne sur l'entrée standard, délai et budget par bloc, erreurs claires). **Spike réel : les options et la sortie `stream-json` sont validées (v2.1.337), mais le conteneur n'est pas connecté à un compte Claude : un vrai lancement complet reste à faire sur ton poste.**
 - ST12 prérequis : fait (projet absent / non compilé / dossier non réglé / Node / Claude Code / agentgate), lancement refusé avec la liste.
 
+- ST14 à ST16 côté disque et IPC : fait (journal `runs/<id>/` avec logs par étape et par tour de boucle, nettoyage des couleurs, limite 5 Mo par log, rapport progressif puis final, statut « interrompu » après plantage, historique, purge au-delà de 50 exécutions, regroupement des sorties vers l'interface). Reste : les vues Angular.
+
 ## Prochaines actions
 
-1. ST14 à ST16 (logs, rapport, historique), puis l'interface (ST1, ST2, ST4, ST6).
+1. Interface Angular : ST1/ST2/ST4/ST6 (éditeur, flèches, paramètres, lancement) + vues logs, rapport, historique, puis l'interface (ST1, ST2, ST4, ST6).
 3. ✋ STOP démo MVP, puis documentation (étape 6) et livraison (étape 7).

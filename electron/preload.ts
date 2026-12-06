@@ -16,5 +16,10 @@ contextBridge.exposeInMainWorld('claudios', {
     ipcRenderer.on(IPC_CHANNELS.runEvent, h);
     return () => { ipcRenderer.removeListener(IPC_CHANNELS.runEvent, h); };
   },
+  listRuns: (): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.runsList),
+  getRunReport: (runId: string): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.runsReport, runId),
+  listRunLogs: (runId: string): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.runsLogs, runId),
+  readRunLog: (runId: string, file: string): Promise<unknown> => ipcRenderer.invoke(IPC_CHANNELS.runsLogRead, runId, file),
+  revealRunLog: (runId: string, file: string): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.runsReveal, runId, file),
   getAppInfo: (): Promise<AppInfo> => ipcRenderer.invoke(IPC_CHANNELS.appInfo),
 });

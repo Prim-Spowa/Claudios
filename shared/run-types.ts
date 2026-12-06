@@ -33,6 +33,6 @@ export interface RunResult {
 
 export type EngineEvent =
   | { type: 'run-start'; at: number; stepIds: string[] }
-  | { type: 'step-state'; at: number; stepId: string; state: StepState; iteration?: number; reason?: string }
+  | { type: 'step-state'; at: number; stepId: string; state: StepState; iteration?: number; reason?: string; run: StepRun }
   | { type: 'step-output'; at: number; stepId: string; iteration?: number; stream: 'stdout' | 'stderr'; text: string }
   | { type: 'run-end'; at: number; result: RunResult };
