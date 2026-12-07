@@ -14,3 +14,6 @@ th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e5e7eb; }
 .badge.entry-missing, .badge.no-projects-dir { background: #fef3c7; color: #92400e; }
 .badge.folder-missing, .badge.unavailable { background: #fee2e2; color: #991b1b; }
 code { background: #eef0f3; padding: 0 4px; border-radius: 3px; }
+
+.tool-cell { display: flex; align-items: center; gap: 8px; }
+.tool-logo { border-radius: 22%; flex: none; }

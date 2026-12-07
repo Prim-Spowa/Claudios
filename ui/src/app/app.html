@@ -1,5 +1,5 @@
 <header class="top">
-  <strong class="brand">Claudios</strong>
+  <strong class="brand"><img class="brand-logo" src="logos/claudios.svg" alt="" width="22" height="22"> Claudios</strong>
   <nav aria-label="Sections">
     @for (t of tabs; track t.id) {
       <button type="button" class="tab" [class.active]="tab() === t.id" [attr.data-tab]="t.id" (click)="tab.set(t.id)">{{ t.label }}</button>

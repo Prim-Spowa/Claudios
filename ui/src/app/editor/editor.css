@@ -42,3 +42,7 @@ button.small { padding: 2px 8px; font-size: 12px; }
 button.danger { margin-top: 12px; color: #b91c1c; border-color: #fca5a5; }
 .error { color: #b91c1c; font-size: 12px; }
 code { background: #eef0f3; padding: 0 4px; border-radius: 3px; }
+
+.tool-name { display: inline-flex; align-items: center; gap: 8px; }
+.tool-title { display: flex; align-items: center; gap: 8px; }
+.tool-logo { border-radius: 22%; flex: none; }

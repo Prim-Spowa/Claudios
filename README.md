@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="Logo Claudios" width="96" height="96">
+</p>
+
 # Claudios
 
 Logiciel Windows (usage personnel) pour créer et lancer des workflows qui enchaînent les outils Prim-Spowa et Claude Code. Les workflows sont des fichiers YAML.

@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { boxOf, canvasSize, hitTest, linkMid, linkPath, nextFreePosition, stepBox, type Box } from '@shared/geometry';
 import { linksOf, locate } from '@shared/editor';
-import type { ParamDef, ToolDefinition } from '@shared/catalogue';
+import { toolLogoPath, type ParamDef, type ToolDefinition } from '@shared/catalogue';
 import { WHEN_VALUES, UNTIL_VALUES, type LoopStep, type Step, type ToolStep } from '@shared/workflow';
 import { Workspace } from '../core/workspace';
 
@@ -59,6 +59,7 @@ export class Editor {
 
   protected box(s: Step): Box { return boxOf(s); }
   protected name(s: Step): string { return s.name ?? s.id; }
+  protected logo(id: string): string | null { const t = this.tool(id); return t ? toolLogoPath(t) : null; }
   protected toolName(id: string): string { return this.tools().find((t) => t.id === id)?.name ?? id; }
   protected isIncomplete(id: string): boolean { return this.ws.statuses()[id]?.complete === false; }
   protected tool(id: string): ToolDefinition | undefined { return this.tools().find((t) => t.id === id); }

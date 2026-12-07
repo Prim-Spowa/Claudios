@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { API } from '../core/api';
+import { toolLogoPath } from '@shared/catalogue';
 import { Workspace } from '../core/workspace';
 
 /** Réglage du dossier des projets (A2) et état de chaque outil du catalogue. */
@@ -17,6 +18,8 @@ export class Settings {
   protected readonly rows = computed(() => this.ws.catalogue().tools.map((t) => ({
     tool: t, status: this.ws.catalogue().statuses.find((s) => s.id === t.id),
   })));
+
+  protected logo(tool: Parameters<typeof toolLogoPath>[0]): string | null { return toolLogoPath(tool); }
 
   constructor() { void this.load(); }
 

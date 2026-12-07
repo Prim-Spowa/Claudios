@@ -255,3 +255,12 @@ export function buildArgs(tool: ToolDefinition, values: Readonly<Record<string, 
   if (errors.length > 0) return { ok: false, errors };
   return { ok: true, args: [...(tool.fixedArgs ?? []), ...options, ...positionals] };
 }
+
+/**
+ * Chemin (relatif à l'application) du logo d'un outil, ou `null` s'il n'en a pas.
+ * Le logo est celui du projet Prim-Spowa de l'outil (`ui/public/logos/<dossier en minuscules>.svg`) ;
+ * Claude Code n'a pas de dossier de projet, donc pas de logo.
+ */
+export function toolLogoPath(tool: Pick<ToolDefinition, 'folder'>): string | null {
+  return tool.folder ? `logos/${tool.folder.toLowerCase()}.svg` : null;
+}

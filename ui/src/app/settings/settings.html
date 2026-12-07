@@ -13,7 +13,10 @@
     <tbody>
       @for (r of rows(); track r.tool.id) {
         <tr [attr.data-tool]="r.tool.id">
-          <td>{{ r.tool.name }}</td>
+          <td class="tool-cell">
+            @if (logo(r.tool); as src) { <img class="tool-logo" [src]="src" alt="" width="20" height="20"> }
+            {{ r.tool.name }}
+          </td>
           <td><span class="badge" [class]="r.status?.state ?? ''">{{ stateText(r.status) }}</span></td>
           <td class="detail">{{ r.status && 'message' in r.status ? r.status.message : '' }}</td>
         </tr>

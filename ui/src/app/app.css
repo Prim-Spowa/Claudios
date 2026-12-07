@@ -10,3 +10,6 @@ nav { display: flex; gap: 4px; }
 .files button:disabled { opacity: .5; cursor: default; }
 .name { font-size: 13px; color: #cbd5e1; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 main { flex: 1; min-height: 0; }
+
+.brand { display: inline-flex; align-items: center; gap: 8px; }
+.brand-logo { border-radius: 22%; }

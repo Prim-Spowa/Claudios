@@ -8,7 +8,10 @@
               [attr.data-tool]="t.id"
               [title]="t.description + (toolState(t.id).hint ? ' — ' + toolState(t.id).hint : '')"
               (click)="addFromPalette(t.id)" (dragstart)="paletteDragStart($event, t.id)">
-        <span class="tool-name">{{ t.name }}</span>
+        <span class="tool-name">
+          @if (logo(t.id); as src) { <img class="tool-logo" [src]="src" alt="" width="20" height="20"> }
+          {{ t.name }}
+        </span>
         @if (!toolState(t.id).usable) { <span class="tag off">indisponible</span> }
         @else if (toolState(t.id).hint) { <span class="tag warn">à préparer</span> }
       </button>
@@ -56,8 +59,11 @@
              [attr.aria-label]="name(s) + (isIncomplete(s.id) ? ' (incomplet)' : '')"
              (pointerdown)="startDrag($event, s)" (keydown)="onBlockKey($event, s)">
             <rect [attr.x]="box(s).x" [attr.y]="box(s).y" [attr.width]="box(s).w" [attr.height]="box(s).h" rx="8"></rect>
-            <text [attr.x]="box(s).x + 12" [attr.y]="box(s).y + 24" class="title">{{ name(s) }}</text>
-            <text [attr.x]="box(s).x + 12" [attr.y]="box(s).y + 42" class="sub">
+            @if (s.kind === 'tool' && logo(s.tool); as src) {
+              <image [attr.href]="src" [attr.x]="box(s).x + 10" [attr.y]="box(s).y + 10" width="28" height="28" pointer-events="none"></image>
+            }
+            <text [attr.x]="box(s).x + (s.kind === 'tool' && logo(s.tool) ? 46 : 12)" [attr.y]="box(s).y + 24" class="title">{{ name(s) }}</text>
+            <text [attr.x]="box(s).x + (s.kind === 'tool' && logo(s.tool) ? 46 : 12)" [attr.y]="box(s).y + 42" class="sub">
               {{ toolName(s.tool) }}{{ s.when !== 'success' ? ' · si ' + (s.when === 'failure' ? 'échec' : 'toujours') : '' }}
             </text>
             @if (isIncomplete(s.id)) { <text [attr.x]="box(s).x + box(s).w - 20" [attr.y]="box(s).y + 20" class="warn-mark">!</text> }
@@ -103,7 +109,10 @@
       }
 
       @if (asTool(sel.step); as t) {
-        <h3>{{ toolName(t.tool) }}</h3>
+        <h3 class="tool-title">
+          @if (logo(t.tool); as src) { <img class="tool-logo" [src]="src" alt="" width="24" height="24"> }
+          {{ toolName(t.tool) }}
+        </h3>
         @for (p of tool(t.tool)?.params ?? []; track p.key) {
           <div class="field">
             @switch (p.type) {
