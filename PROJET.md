@@ -4,7 +4,7 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 
 ## Étape en cours
 
-Étapes 1 à 4 validées (`docs/01-besoin.md` à `04-stories-techniques.md`). Étape 5 en cours : développement des stories techniques dans l'ordre de `docs/04-stories-techniques.md` §5.
+**Livré** (étape 7). Étapes 1 à 6 faites : besoin, cahier des charges, user stories, stories techniques, développement (MVP + stories après MVP), documentation (`docs/06-documentation.md`).
 
 ## Décisions validées
 
@@ -62,5 +62,6 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 
 ## Prochaines actions
 
-1. Étape 6 faite (`docs/06-documentation.md`, README).
-2. Étape 7 : livraison (archive, dépôt GitHub avec topics dont `group-dev-tools`, statut « Livré »).
+1. Sur ta machine Windows : `npm install`, `npm start`, premier lancement réel (Electron, `.cmd`, Claude Code).
+2. Fusionner la PR agentgate #9 puis compiler AgentGate.
+3. Créer le dépôt GitHub de Claudios avec les topics (dont `group-dev-tools`).
