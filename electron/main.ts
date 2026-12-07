@@ -2,8 +2,9 @@
  * Processus principal de Claudios.
  * Crée la fenêtre, applique l'isolation du renderer (pas d'accès Node) et expose l'IPC.
  */
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'electron';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { CATALOGUE } from '../shared/catalogue';
 import { checkCatalogue } from './catalogue-check';
 import { loadSettings, saveSettings } from './settings';
@@ -16,6 +17,27 @@ import { checkPrerequisites, missingToIssues } from './prerequisites';
 import { RunJournal } from './journal';
 import { OutputBatcher } from './output-batcher';
 import { APP_NAME, IPC_CHANNELS, type AppInfo } from '../shared/app-info';
+
+/**
+ * L'interface est servie par un protocole interne (`claudios://app/`) et non par `file://` :
+ * Chromium refuse de charger les scripts `type="module"` d'Angular depuis `file://` (fenêtre blanche).
+ */
+const UI_SCHEME = 'claudios';
+const uiRoot = (): string => path.join(__dirname, '../../ui/dist/ui/browser');
+protocol.registerSchemesAsPrivileged([
+  { scheme: UI_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
+]);
+
+function registerUiProtocol(): void {
+  protocol.handle(UI_SCHEME, (request) => {
+    const root = path.resolve(uiRoot());
+    const rel = decodeURIComponent(new URL(request.url).pathname);
+    const file = path.resolve(root, '.' + (rel === '/' ? '/index.html' : rel));
+    // Jamais de fichier hors du dossier de l'interface.
+    if (file !== root && !file.startsWith(root + path.sep)) return new Response('Interdit', { status: 403 });
+    return net.fetch(pathToFileURL(file).toString());
+  });
+}
 
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -40,8 +62,14 @@ function createWindow(): BrowserWindow {
   if (devUrl) {
     void win.loadURL(devUrl);
   } else {
-    void win.loadFile(path.join(__dirname, '../../ui/dist/ui/browser/index.html'));
+    void win.loadURL(`${UI_SCHEME}://app/index.html`);
   }
+  // Un échec de chargement doit se voir (au lieu d'une fenêtre blanche) et se lire dans la console.
+  win.webContents.on('did-fail-load', (_e, code, description, url) => {
+    console.error(`Chargement impossible (${code}) : ${description} — ${url}`);
+    void win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(
+      `<body style="font-family:sans-serif;padding:24px"><h2>Claudios : l'interface n'a pas pu se charger</h2><p>${description} (${code})</p><p>Lancez <code>npm run build</code> puis relancez.</p></body>`));
+  });
   return win;
 }
 
@@ -140,6 +168,7 @@ ipcMain.handle(IPC_CHANNELS.runsReveal, async (_e, runId: unknown, file: unknown
 });
 
 void app.whenReady().then(() => {
+  registerUiProtocol();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

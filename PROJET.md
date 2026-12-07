@@ -58,7 +58,7 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 
 ## Non vérifié
 
-- Lancement réel dans Electron (pas d'écran), chemin Windows `.cmd` (simulé), run Claude Code réel et génération réelle (conteneur non connecté à Claude).
+- Chemin Windows `.cmd` (simulé), run Claude Code réel et génération réelle (conteneur non connecté à Claude).
 
 ## Prochaines actions
 
