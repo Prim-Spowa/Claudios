@@ -7,7 +7,8 @@ import path from 'node:path';
 import { CATALOGUE } from '../shared/catalogue';
 import { checkCatalogue } from './catalogue-check';
 import { loadSettings, saveSettings } from './settings';
-import { freeFileId, listWorkflows, loadWorkflow, saveWorkflow } from './workflow-store';
+import { deleteWorkflow, duplicateWorkflow, freeFileId, listWorkflows, loadWorkflow, renameWorkflowFile, saveWorkflow, workflowPath } from './workflow-store';
+import { generateWorkflow } from './generate';
 import type { Workflow } from '../shared/workflow';
 import { RunManager } from './run-manager';
 import { createProcessExecutor } from './engine/process-executor';
@@ -79,6 +80,21 @@ ipcMain.handle(IPC_CHANNELS.workflowSave, async (_e, wf: Workflow, fileId?: stri
   const id = typeof fileId === 'string' && fileId !== '' ? fileId : await freeFileId(workflowsDir(), String(wf?.name ?? ''));
   return saveWorkflow(workflowsDir(), id, wf);
 });
+
+ipcMain.handle(IPC_CHANNELS.workflowRename, (_e, fileId: unknown, name: unknown) =>
+  renameWorkflowFile(workflowsDir(), String(fileId), String(name ?? '')));
+ipcMain.handle(IPC_CHANNELS.workflowDuplicate, (_e, fileId: unknown) => duplicateWorkflow(workflowsDir(), String(fileId)));
+ipcMain.handle(IPC_CHANNELS.workflowDelete, (_e, fileId: unknown) => deleteWorkflow(workflowsDir(), String(fileId)));
+ipcMain.handle(IPC_CHANNELS.workflowReveal, (_e, fileId: unknown) => {
+  const p = workflowPath(workflowsDir(), String(fileId));
+  if (p) shell.showItemInFolder(p);
+  return p !== null;
+});
+/** Brouillon par description : une génération à la fois, annulée si l'application se ferme. */
+const genAbort = new AbortController();
+app.on('before-quit', () => genAbort.abort());
+ipcMain.handle(IPC_CHANNELS.workflowGenerate, (_e, description: unknown) =>
+  generateWorkflow(String(description ?? ''), { signal: genAbort.signal }));
 
 /** Journal des exécutions (logs, rapports, historique) dans le dossier de données. */
 const journal = new RunJournal(path.join(app.getPath('userData'), 'runs'));

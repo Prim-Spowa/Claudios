@@ -139,12 +139,12 @@ describe('createProcessExecutor + moteur', () => {
     expect(r.steps['p']).toMatchObject({ state: 'failed' });
     expect(r.steps['p']!.reason).toMatch(/introuvable/);
   });
-  it('signale un agentgate indisponible et Claude Code absent du PATH', async () => {
+  it('signale agentgate non compilé et Claude Code absent du PATH', async () => {
     const exec = createProcessExecutor({ projectsDir: dir, claudeCommand: { program: path.join(dir, 'pas-de-claude') } });
     const wf = parseWorkflowYaml('version: 1\nname: t\nsteps:\n  - { id: g, tool: agentgate }\n  - { id: c, tool: claude-code, prompt: x, when: always }');
     if (!wf.ok) throw new Error('fixture');
     const r = await runWorkflow(wf.value, { executor: exec });
-    expect(r.steps['g']!.reason).toMatch(/A1/);
+    expect(r.steps['g']!.reason).toMatch(/compilé|build|introuvable/);
     expect(r.steps['c']!.state).toBe('failed');
   });
   it('arrête un vrai outil long lancé par le moteur', async () => {

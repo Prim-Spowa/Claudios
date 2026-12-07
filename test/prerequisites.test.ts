@@ -63,10 +63,10 @@ describe('checkPrerequisites (ST12)', () => {
     const m = await checkPrerequisites(solo, { projectsDir: dir, env: emptyPath() });
     expect(m).toEqual([expect.objectContaining({ kind: 'node', toolId: 'node', stepIds: ['a'] })]);
   });
-  it('signale agentgate indisponible (A1)', async () => {
+  it('signale agentgate non compilé tant que dist/cli.cjs manque', async () => {
+    await fs.mkdir(path.join(dir, 'AgentGate'), { recursive: true });
     const m = await checkPrerequisites(wf('version: 1\nname: p\nsteps:\n  - { id: g, tool: agentgate }'), { projectsDir: dir, env: await nodeOnly() });
-    expect(m[0]).toMatchObject({ kind: 'unavailable' });
-    expect(m[0]!.message).toMatch(/A1/);
+    expect(m[0]).toMatchObject({ kind: 'not-built' });
   });
   it('un workflow vide n\'a aucun prérequis', async () => {
     expect(await checkPrerequisites(wf('version: 1\nname: v\nsteps: []'), { projectsDir: null, env: emptyPath() })).toEqual([]);

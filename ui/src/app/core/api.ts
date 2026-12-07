@@ -38,6 +38,11 @@ export function createMemoryApi(): ClaudiosApi {
       files.set(fileId, structuredClone(wf));
       return { ok: true, value: { fileId } };
     },
+    renameWorkflow: async (id, name) => { const wf = files.get(id); if (!wf) return { ok: false, issues: [{ path: '', message: 'Fichier introuvable.' }] }; files.set(id, { ...wf, name }); return { ok: true, value: { fileId: id } }; },
+    duplicateWorkflow: async (id) => { const wf = files.get(id); if (!wf) return { ok: false, issues: [{ path: '', message: 'Fichier introuvable.' }] }; const name = `${wf.name} (copie)`; const fileId = `${id}-copie`; files.set(fileId, { ...structuredClone(wf), name }); return { ok: true, value: { fileId, name } }; },
+    deleteWorkflow: async (id) => (files.delete(id) ? { ok: true, value: { fileId: id } } : { ok: false, issues: [{ path: '', message: 'Fichier introuvable.' }] }),
+    revealWorkflow: async () => false,
+    generateWorkflow: async () => ({ ok: false, issues: [{ path: '', message: 'La génération nécessite l\'application Claudios (Electron).' }] }),
     startRun: async () => ({ ok: false, issues: [{ path: '', message: 'Le lancement nécessite l\'application Claudios (Electron).' }] }),
     stopRun: async () => false,
     onRunEvent: () => () => {},

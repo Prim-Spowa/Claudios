@@ -20,6 +20,8 @@
 <main>
   @switch (tab()) {
     @case ('editor') { <app-editor /> }
+    @case ('yaml') { <app-yaml-view /> }
+    @case ('workflows') { <app-workflows (opened)="tab.set('editor')" /> }
     @case ('run') { <app-run /> }
     @case ('history') { <app-history /> }
     @case ('settings') { <app-settings /> }

@@ -19,6 +19,8 @@ export interface WorkflowEntry { fileId: string; name?: string; error?: string }
 export interface LogInfo { file: string; size: number }
 export interface LogContent { text: string; size: number; truncated: boolean; path: string }
 
+export type GenerateResult = Result<Workflow> | { ok: false; issues: Issue[]; raw?: string };
+
 export type StartResult = { ok: true; runId: string } | { ok: false; issues: Issue[] };
 
 export interface CatalogueInfo { tools: readonly ToolDefinition[]; statuses: ToolStatus[] }
@@ -33,6 +35,14 @@ export interface ClaudiosApi {
   loadWorkflow(fileId: string): Promise<Result<Workflow>>;
   /** Sans `fileId`, un nouveau fichier est créé d'après le nom du workflow. */
   saveWorkflow(wf: Workflow, fileId?: string): Promise<Result<{ fileId: string }>>;
+  /** US7 : renomme (nom affiché), duplique (« nom (copie) ») ou supprime un workflow ; la confirmation est demandée par l'interface. */
+  renameWorkflow(fileId: string, name: string): Promise<Result<{ fileId: string }>>;
+  duplicateWorkflow(fileId: string): Promise<Result<{ fileId: string; name: string }>>;
+  deleteWorkflow(fileId: string): Promise<Result<{ fileId: string }>>;
+  /** Affiche le fichier YAML dans l'explorateur (US6 : modification à la main). */
+  revealWorkflow(fileId: string): Promise<boolean>;
+  /** US16 : brouillon généré par Claude Code ; rien n'est enregistré. */
+  generateWorkflow(description: string): Promise<GenerateResult>;
   startRun(wf: Workflow, targetDir?: string): Promise<StartResult>;
   stopRun(): Promise<boolean>;
   /** Renvoie une fonction de désabonnement. */

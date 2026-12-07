@@ -30,9 +30,12 @@ describe('catalogue-check', () => {
     expect(s).toMatchObject({ state: 'ready' });
     expect((s as { entryPath: string }).entryPath).toBe(path.join(dir, 'PRAtlas', 'dist', 'cli.js'));
   });
-  it('agentgate reste indisponible même si le dossier existe', async () => {
+  it('agentgate est prêt quand dist/cli.cjs existe, « non compilé » sinon', async () => {
     await fs.mkdir(path.join(dir, 'AgentGate'));
-    expect((await checkTool(tool('agentgate'), dir)).state).toBe('unavailable');
+    expect((await checkTool(tool('agentgate'), dir)).state).toBe('entry-missing');
+    await fs.mkdir(path.join(dir, 'AgentGate', 'dist'));
+    await fs.writeFile(path.join(dir, 'AgentGate', 'dist', 'cli.cjs'), '');
+    expect((await checkTool(tool('agentgate'), dir)).state).toBe('ready');
   });
   it('Claude Code ne dépend pas du dossier des projets', async () => {
     expect((await checkTool(tool('claude-code'), null)).state).toBe('ready');

@@ -1,0 +1,43 @@
+<div class="page">
+  <h2>Mes workflows</h2>
+  @if (ws.message(); as m) { <p class="error" role="alert">{{ m }}</p> }
+  @if (ws.files().length === 0) { <p class="hint">Aucun workflow enregistré.</p> }
+  <ul class="list">
+    @for (f of ws.files(); track f.fileId) {
+      <li [attr.data-file]="f.fileId">
+        @if (renaming() === f.fileId) {
+          <input type="text" class="rename" [value]="f.name ?? f.fileId" aria-label="Nouveau nom"
+                 (keydown.enter)="commitRename(f.fileId, value($event))" (keydown.escape)="renaming.set(null)" />
+          <button type="button" (click)="commitRename(f.fileId, $any($event.target).previousElementSibling.value)">Valider</button>
+          <button type="button" (click)="renaming.set(null)">Annuler</button>
+        } @else {
+          <span class="name">{{ f.name ?? f.fileId }}</span>
+          @if (f.error) { <span class="bad" [title]="f.error">invalide : {{ f.error }}</span> }
+          <span class="actions">
+            <button type="button" data-action="open" [disabled]="!!f.error" (click)="open(f.fileId)">Ouvrir</button>
+            <button type="button" data-action="rename" [disabled]="!!f.error" (click)="renaming.set(f.fileId)">Renommer</button>
+            <button type="button" data-action="duplicate" [disabled]="!!f.error" (click)="ws.duplicateFile(f.fileId)">Dupliquer</button>
+            <button type="button" data-action="reveal" (click)="ws.revealFile(f.fileId)">Afficher le fichier</button>
+            <button type="button" data-action="delete" class="danger" (click)="remove(f.fileId, f.name ?? f.fileId)">Supprimer</button>
+          </span>
+        }
+      </li>
+    }
+  </ul>
+
+  <h2>Générer un brouillon par description</h2>
+  <p class="hint">Décrivez le workflow en quelques phrases. Claude Code propose un brouillon qui s'ouvre dans l'éditeur ; rien n'est enregistré sans votre validation.</p>
+  <textarea rows="4" [value]="description()" (input)="description.set(value($event))" aria-label="Description du workflow"
+            placeholder="specreview puis tests puis les trois contrôles de PR en parallèle"></textarea>
+  <div class="row">
+    <button type="button" class="primary" data-action="generate" [disabled]="generating() || description().trim() === ''" (click)="generate()">
+      {{ generating() ? 'Génération…' : 'Générer' }}
+    </button>
+  </div>
+  @if (info(); as i) { <p class="ok">{{ i }}</p> }
+  @if (issues().length > 0) {
+    <ul class="issues" role="alert">
+      @for (i of issues(); track $index) { <li>{{ where(i) }}{{ i.message }}</li> }
+    </ul>
+  }
+</div>

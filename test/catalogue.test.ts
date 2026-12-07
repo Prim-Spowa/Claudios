@@ -20,15 +20,18 @@ describe('catalogue', () => {
   it('refuse un outil inconnu', () => {
     expect(getTool('rm-rf')).toBeUndefined();
   });
-  it('marque agentgate indisponible avec une raison (A1)', () => {
+  it('agentgate est disponible avec sa commande locale (A1)', () => {
     const t = tool('agentgate');
-    expect(t.available).toBe(false);
-    expect(t.unavailableReason).toMatch(/A1/);
+    expect(t.available).toBe(true);
+    expect(t.entry).toBe('dist/cli.cjs');
+    expect(buildArgs(t, { mode: 'report', minDiffCoverage: 70, noRequireTests: true })).toEqual({
+      ok: true, args: ['--min-diff-coverage', '70', '--mode', 'report', '--no-require-tests'],
+    });
   });
   it('les outils en ligne de commande ont un dossier et un point d\'entrée quand ils sont disponibles', () => {
     for (const t of CATALOGUE.filter((x) => x.kind === 'cli' && x.available)) {
       expect(t.folder).toBeTruthy();
-      expect(t.entry).toMatch(/\.js$/);
+      expect(t.entry).toMatch(/\.c?js$/);
     }
   });
 });

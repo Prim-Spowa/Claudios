@@ -43,7 +43,7 @@ export interface ToolDefinition {
   /** Arguments fixes placés avant les paramètres (ex. `['setup']`). */
   fixedArgs?: readonly string[];
   params: readonly ParamDef[];
-  /** Faux tant que l'outil ne peut pas être lancé (ex. agentgate sans commande, décision A1). */
+  /** Faux tant que l'outil ne peut pas être lancé (ex. outil dont la commande n'existe pas encore). */
   available: boolean;
   unavailableReason?: string;
 }
@@ -146,10 +146,20 @@ export const CATALOGUE: readonly ToolDefinition[] = [
   {
     id: 'agentgate',
     name: 'AgentGate',
-    description: 'Contrôle de garde pour agents.',
-    kind: 'cli', folder: 'AgentGate', params: [],
-    available: false,
-    unavailableReason: 'AgentGate est une GitHub Action sans commande locale : une commande doit y être ajoutée (décision A1).',
+    description: 'Contrôle de garde : les tests prouvent-ils le changement ? (porte fermée = code de sortie 1).',
+    kind: 'cli', folder: 'AgentGate', entry: 'dist/cli.cjs', fixedArgs: [], available: true,
+    params: [
+      path('dir', 'Dossier du projet (sinon dossier cible)', { flag: '--dir' }),
+      // Les commandes sont exécutées par AgentGate lui-même, pas par Claudios (comme FlakeRadar).
+      { key: 'jasmineCommand', label: 'Commande Jasmine/Karma', type: 'string', flag: '--jasmine-command', freeText: true },
+      { key: 'cypressCommand', label: 'Commande Cypress', type: 'string', flag: '--cypress-command', freeText: true },
+      { key: 'junitCommand', label: 'Commande JUnit', type: 'string', flag: '--junit-command', freeText: true },
+      { key: 'minDiffCoverage', label: 'Couverture minimale des lignes ajoutées (%)', type: 'number', flag: '--min-diff-coverage', min: 0, max: 100 },
+      { key: 'minCoverage', label: 'Couverture globale minimale (%)', type: 'number', flag: '--min-coverage', min: 0, max: 100 },
+      { key: 'mode', label: 'Mode', type: 'enum', flag: '--mode', options: ['enforce', 'report'] },
+      { key: 'noRequireTests', label: 'Ne pas exiger de tests pour le code modifié', type: 'boolean', flag: '--no-require-tests' },
+      { key: 'failOnFlaky', label: 'Échouer si instable', type: 'boolean', flag: '--fail-on-flaky' },
+    ],
   },
   {
     id: 'claude-code',

@@ -29,11 +29,9 @@ describe('blocs (ST1)', () => {
     expect(renameStep(renamed, 'pratlas', '  ').steps[0]!.name).toBeUndefined();
     valid(renamed);
   });
-  it('refuse un outil inconnu ou indisponible', () => {
+  it('refuse un outil inconnu', () => {
     expect(addStep(emptyWorkflow(), 'rm', { x: 0, y: 0 })).toMatchObject({ ok: false });
-    const r = addStep(emptyWorkflow(), 'agentgate', { x: 0, y: 0 });
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toMatch(/A1/);
+    expect(addStep(emptyWorkflow(), 'agentgate', { x: 0, y: 0 })).toMatchObject({ ok: true });
   });
   it('déplace un bloc sans toucher aux autres ni modifier l\'original', () => {
     const wf = three();

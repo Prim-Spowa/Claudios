@@ -1,0 +1,18 @@
+:host { display: block; height: 100%; overflow: auto; }
+.page { padding: 16px; max-width: 900px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #5b6573; margin: 18px 0 6px; }
+.hint { color: #6b7280; font-size: 13px; }
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid #e5e7eb; }
+.name { font-weight: 600; flex: 1; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+button { font: inherit; font-size: 13px; padding: 4px 10px; border: 1px solid #cfd5dc; background: #fff; border-radius: 6px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+.danger { color: #991b1b; border-color: #fca5a5; }
+.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+.rename { flex: 1; padding: 4px 8px; font: inherit; border: 1px solid #cfd5dc; border-radius: 4px; }
+textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid #cfd5dc; border-radius: 6px; }
+.row { margin-top: 8px; }
+.ok { color: #166534; font-size: 13px; }
+.error, .bad { color: #b91c1c; font-size: 12px; }
+.issues { color: #b91c1c; font-size: 13px; padding-left: 18px; }

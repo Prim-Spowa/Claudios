@@ -1,0 +1,18 @@
+<div class="yaml">
+  <div class="bar">
+    <button type="button" class="primary" data-action="apply" (click)="apply()" [disabled]="!changed() || issues().length > 0">Appliquer au workflow</button>
+    <button type="button" data-action="reset" (click)="reset()" [disabled]="!changed()">Revenir au workflow</button>
+    @if (ws.fileId(); as id) {
+      <button type="button" data-action="reveal" (click)="ws.revealFile(id)">Afficher le fichier</button>
+    }
+    @if (applied()) { <span class="ok">Appliqué. Cliquez sur « Enregistrer » pour écrire le fichier.</span> }
+  </div>
+  <textarea class="code" spellcheck="false" aria-label="Fichier YAML du workflow" [value]="text()" (input)="edit($event)"></textarea>
+  @if (issues().length > 0) {
+    <ul class="issues" role="alert">
+      @for (i of issues(); track $index) { <li>{{ where(i) }}{{ i.message }}</li> }
+    </ul>
+  } @else {
+    <p class="hint">YAML valide.</p>
+  }
+</div>

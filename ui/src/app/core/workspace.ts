@@ -3,6 +3,8 @@ import { History, addLink, addStep, deleteStep, locate, moveStep, removeLink, re
   setParam, setWhen, stepStatuses, withLayout, wrapInLoop, type EditResult } from '@shared/editor';
 import { emptyWorkflow, type Position, type Until, type When, type Workflow } from '@shared/workflow';
 import type { CatalogueInfo, WorkflowEntry } from '@shared/api-types';
+import { parseWorkflowYaml, workflowToYaml } from '@shared/workflow-yaml';
+import type { Issue } from '@shared/workflow';
 import { API } from './api';
 
 /**
@@ -80,6 +82,53 @@ export class Workspace {
     await this.refreshFiles();
     return true;
   }
+
+  /** Ouvre un brouillon (ex. généré) comme workflow non enregistré : il n'est écrit qu'après « Enregistrer ». */
+  openDraft(wf: Workflow): void {
+    this.history.reset(withLayout(wf));
+    this.fileId.set(null); this.dirty.set(true);
+    this.selectedStep.set(null); this.selectedLink.set(null); this.message.set(null);
+    this.sync();
+  }
+
+  /** Texte YAML du workflow en cours (vue « YAML »). */
+  yamlText(): string { return workflowToYaml(this.workflow()); }
+
+  /** Lit un texte YAML ; si valide, il remplace le workflow en cours (annulable), sinon rien ne change. */
+  applyYaml(text: string): Issue[] {
+    const r = parseWorkflowYaml(text);
+    if (!r.ok) return r.issues;
+    this.commit(withLayout(r.value));
+    this.message.set(null);
+    return [];
+  }
+
+  // --- Gestion des fichiers (US7) ---
+  async renameFile(fileId: string, name: string): Promise<boolean> {
+    const r = await this.api.renameWorkflow(fileId, name);
+    if (!r.ok) { this.message.set(r.issues.map((i) => i.message).join(' — ')); return false; }
+    if (this.fileId() === fileId) this.rename(name.trim()); // garde l'éditeur cohérent
+    if (this.fileId() === fileId) this.dirty.set(false);
+    await this.refreshFiles();
+    return true;
+  }
+
+  async duplicateFile(fileId: string): Promise<boolean> {
+    const r = await this.api.duplicateWorkflow(fileId);
+    if (!r.ok) { this.message.set(r.issues.map((i) => i.message).join(' — ')); return false; }
+    await this.refreshFiles();
+    return true;
+  }
+
+  async deleteFile(fileId: string): Promise<boolean> {
+    const r = await this.api.deleteWorkflow(fileId);
+    if (!r.ok) { this.message.set(r.issues.map((i) => i.message).join(' — ')); return false; }
+    if (this.fileId() === fileId) { this.fileId.set(null); this.dirty.set(true); } // le workflow ouvert devient non enregistré
+    await this.refreshFiles();
+    return true;
+  }
+
+  revealFile(fileId: string): Promise<boolean> { return this.api.revealWorkflow(fileId); }
 
   // --- Édition ---
   rename(name: string): void { this.commit(renameWorkflow(this.workflow(), name)); }

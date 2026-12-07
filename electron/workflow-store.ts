@@ -87,3 +87,37 @@ export async function freeFileId(dir: string, name: string): Promise<string> {
   }
   throw new Error('Trop de workflows portant le même nom.');
 }
+
+/** Renomme un workflow (le nom affiché ; le fichier garde son identifiant). */
+export async function renameWorkflowFile(dir: string, fileId: string, newName: string): Promise<Result<{ fileId: string }>> {
+  const name = newName.trim();
+  if (name === '') return bad('Le nom ne peut pas être vide.');
+  const r = await loadWorkflow(dir, fileId);
+  if (!r.ok) return r;
+  return saveWorkflow(dir, fileId, { ...r.value, name });
+}
+
+/** Duplique un workflow : copie « <nom> (copie) » dans un nouveau fichier. */
+export async function duplicateWorkflow(dir: string, fileId: string): Promise<Result<{ fileId: string; name: string }>> {
+  const r = await loadWorkflow(dir, fileId);
+  if (!r.ok) return r;
+  const name = `${r.value.name} (copie)`;
+  const newId = await freeFileId(dir, name);
+  const s = await saveWorkflow(dir, newId, { ...r.value, name });
+  return s.ok ? { ok: true, value: { fileId: newId, name } } : s;
+}
+
+/** Supprime un workflow. La confirmation est demandée par l'interface avant l'appel. */
+export async function deleteWorkflow(dir: string, fileId: string): Promise<Result<{ fileId: string }>> {
+  const file = fileOf(dir, fileId);
+  if (!file) return bad(`Nom de fichier invalide « ${fileId} ».`);
+  try {
+    await fs.unlink(file);
+  } catch {
+    return bad(`Fichier introuvable : ${fileId}${EXT}.`);
+  }
+  return { ok: true, value: { fileId } };
+}
+
+/** Chemin du fichier (pour l'afficher dans le dossier), ou null si l'identifiant est invalide. */
+export function workflowPath(dir: string, fileId: string): string | null { return fileOf(dir, fileId); }

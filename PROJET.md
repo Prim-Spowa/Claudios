@@ -18,7 +18,7 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 - Suivi : logs en direct, rapport par exécution, historique.
 - Dépôt GitHub : topics obligatoires à la création, groupe proposé `group-dev-tools`.
 - Stack : Electron + Angular + TypeScript, YAML, Vitest (comme repolaunch).
-- A1 : ajouter une commande en ligne au projet agentgate (modification du dépôt agentgate, à faire sur une branche).
+- A1 : fait — commande `dist/cli.cjs` ajoutée à agentgate (PR Prim-Spowa/agentgate#9, branche `feat/cli-claudios`, 54 tests). À fusionner, puis `npm run build` dans AgentGate pour que le bloc soit « prêt ».
 - A2 : le dossier des projets est un réglage saisi par l'utilisateur.
 - A3 : Claude Code lancé en mode non interactif avec les permissions les plus strictes qui permettent la tâche ; vérifié par un petit test.
 
@@ -32,7 +32,7 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 ## Avancement des stories
 - ST0 socle : fait (Electron + Angular 22 + Vitest, build et tests verts ; Electron non lancé ici, pas d'écran).
 
-- ST3 catalogue : fait côté logique (catalogue fermé, construction d'arguments sans shell, réglage dossier des projets, vérification, IPC). Reste : palette dans l'éditeur (avec ST1) et commande CLI d'agentgate (A1, branche sur Prim-Spowa/agentgate, à faire ; agentgate est « indisponible » en attendant).
+- ST3 catalogue : fait côté logique (catalogue fermé, construction d'arguments sans shell, réglage dossier des projets, vérification, IPC). Palette faite ; agentgate disponible via sa nouvelle commande (A1).
 
 - ST5 modèle + YAML : fait (types, validation avec chemins précis, lecture sûre, écriture lisible, aller-retour testé, stockage atomique, IPC). Format v1 implémenté tel que proposé (A5 : `loop.max` 1 à 20, défaut 3). Reste : ouverture/enregistrement dans l'interface (avec ST1).
 
@@ -47,8 +47,18 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 
 ## Interface (ST1/ST2/ST4/ST6 + logs, rapport, historique, réglages)
 
-- Faite : éditeur visuel (palette, blocs, flèches par glisser, boucles, panneau de paramètres, annuler/rétablir), vue Exécution (états, sortie en direct, arrêt), rapport, Historique, Réglages. Build Angular OK, parcours navigateur vérifié (3 blocs, 2 flèches, 0 erreur console).
-- Non vérifié ici : lancement réel dans Electron (pas d'écran), chemin Windows `.cmd` (simulé), run Claude Code réel (conteneur non connecté). Tests Angular à ajouter. A1 (CLI agentgate) toujours en attente.
+- Faite : éditeur visuel (palette, blocs, flèches par glisser, boucles, panneau de paramètres, annuler/rétablir), vue Exécution (états, sortie en direct, arrêt), rapport, Historique, Réglages. Build Angular OK, parcours navigateur vérifié.
+
+## Après le MVP (fait)
+
+- US7 gérer les workflows : onglet « Workflows » (ouvrir, renommer, dupliquer « nom (copie) », afficher le fichier, supprimer avec confirmation). Tests : `test/workflow-manage.test.ts`.
+- US6 modifier à la main : onglet « YAML » (texte du workflow, erreurs avec numéro de ligne, rien appliqué si invalide, annulable) ; un fichier modifié hors de l'application est relu à l'ouverture, une erreur indique la ligne et le fichier n'est pas touché.
+- US16 générer par description : Claude Code non interactif (mêmes permissions strictes, dossier temporaire vide, 0,5 USD, 2 min), réponse YAML validée comme un fichier ; outil inexistant signalé (jamais inventé) ; brouillon ouvert non enregistré. Tests avec un faux `claude` : `test/generate.test.ts`.
+- Tests Angular : 12 (workspace, vue YAML, onglet Workflows).
+
+## Non vérifié
+
+- Lancement réel dans Electron (pas d'écran), chemin Windows `.cmd` (simulé), run Claude Code réel et génération réelle (conteneur non connecté à Claude).
 
 ## Prochaines actions
 

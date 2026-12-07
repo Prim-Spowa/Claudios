@@ -3,13 +3,15 @@ import { Editor } from './editor/editor';
 import { Run } from './run/run';
 import { HistoryView } from './history/history';
 import { Settings } from './settings/settings';
+import { Workflows } from './workflows/workflows';
+import { YamlView } from './yaml/yaml-view';
 import { Workspace } from './core/workspace';
 
-type Tab = 'editor' | 'run' | 'history' | 'settings';
+type Tab = 'editor' | 'yaml' | 'workflows' | 'run' | 'history' | 'settings';
 
 /** Coque de l'application : barre de fichier et onglets. */
 @Component({
-  imports: [Editor, Run, HistoryView, Settings],
+  imports: [Editor, Run, HistoryView, Settings, Workflows, YamlView],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -18,7 +20,7 @@ export class App {
   protected readonly ws = inject(Workspace);
   protected readonly tab = signal<Tab>('editor');
   protected readonly tabs: ReadonlyArray<{ id: Tab; label: string }> = [
-    { id: 'editor', label: 'Éditeur' }, { id: 'run', label: 'Exécution' },
+    { id: 'editor', label: 'Éditeur' }, { id: 'yaml', label: 'YAML' }, { id: 'workflows', label: 'Workflows' }, { id: 'run', label: 'Exécution' },
     { id: 'history', label: 'Historique' }, { id: 'settings', label: 'Réglages' },
   ];
 
