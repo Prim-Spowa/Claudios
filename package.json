@@ -37,6 +37,7 @@
     "appId": "fr.primspowa.claudios",
     "productName": "Claudios",
     "files": ["dist/electron/**/*", "ui/dist/**/*", "package.json"],
-    "win": { "target": "nsis" }
+    "win": { "target": "nsis", "icon": "build/icon.ico" },
+    "nsis": { "installerIcon": "build/icon.ico", "uninstallerIcon": "build/icon.ico" }
   }
 }

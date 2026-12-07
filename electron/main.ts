@@ -44,6 +44,7 @@ function createWindow(): BrowserWindow {
     width: 1280,
     height: 800,
     title: APP_NAME,
+    icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
