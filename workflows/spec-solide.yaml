@@ -1,0 +1,16 @@
+version: 1
+name: Spec solide
+description: Relit la spécification et, si elle a des défauts bloquants, laisse Claude Code proposer les corrections.
+steps:
+  - id: lint
+    tool: specreview-lint
+    params: { spec: docs/spec.md }
+  - id: corrige
+    name: Corriger la spec
+    tool: claude-code
+    prompt: >
+      La spécification docs/spec.md a des constats bloquants. Corrige-la (ambiguïtés, cas limites,
+      critères non testables) sans changer son périmètre fonctionnel.
+    params: { mode: edition, timeoutMinutes: 10 }
+    needs: [lint]
+    when: failure

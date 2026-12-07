@@ -1,0 +1,10 @@
+version: 1
+name: Contrôle de PR
+description: Risque de la PR et preuve par les tests, en parallèle.
+steps:
+  - id: risque
+    name: Risque de la PR
+    tool: pratlas
+  - id: garde
+    name: Tests qui prouvent le changement
+    tool: agentgate

@@ -1,0 +1,48 @@
+version: 1
+name: Chaîne complète — de la spec à la PR
+description: >
+  Spec relue, développement par Claude Code, tests fiabilisés, contrôles de PR en parallèle,
+  puis correction automatique si un contrôle échoue. FeuVert (recette client) et VigieScripts
+  (surveillance en production) sont des applications web : elles se lancent après la livraison,
+  hors de Claudios.
+steps:
+  - id: lint
+    name: Lint de la spec
+    tool: specreview-lint
+    params: { spec: docs/spec.md }
+  - id: rapport
+    name: Rapport de relecture
+    tool: specreview-report
+    params: { spec: docs/spec.md, out: reports/specreview.md }
+    needs: [lint]
+  - id: dev
+    name: Développement par Claude Code
+    tool: claude-code
+    prompt: >
+      Implémente la spécification docs/spec.md et ajoute les tests (Jasmine, Cypress ou JUnit 5)
+      qui prouvent chaque comportement. Ne modifie pas la spécification.
+    params: { mode: edition, timeoutMinutes: 30, maxBudgetUsd: 5 }
+    needs: [rapport]
+  - id: instables
+    name: Tests instables
+    tool: flakeradar
+    params: { cmd: npm test, reports: ["reports/junit.xml"], runs: 3 }
+    needs: [dev]
+  - id: risque
+    name: Risque de la PR
+    tool: pratlas
+    needs: [instables]
+  - id: garde
+    name: Les tests prouvent-ils le changement ?
+    tool: agentgate
+    params: { mode: enforce }
+    needs: [instables]
+  - id: correction
+    name: Correction si un contrôle échoue
+    tool: claude-code
+    prompt: >
+      Un contrôle de PR a échoué. Lis les rapports dans reports/ et corrige le code et les tests,
+      sans toucher à la spécification.
+    params: { mode: edition, timeoutMinutes: 20 }
+    needs: [risque, garde]
+    when: failure

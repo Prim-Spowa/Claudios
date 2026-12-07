@@ -1,0 +1,10 @@
+version: 1
+name: Tests manquants
+description: Génère un test local (Ollama) pour un fichier puis vérifie qu'il prouve le changement.
+steps:
+  - id: genere
+    tool: testpilot-local
+    params: { source: src/app/mon-service.ts, target: jasmine, attempts: 3 }
+  - id: garde
+    tool: agentgate
+    needs: [genere]

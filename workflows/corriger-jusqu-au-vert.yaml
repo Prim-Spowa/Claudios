@@ -1,0 +1,16 @@
+version: 1
+name: Corriger jusqu'au vert
+description: Claude Code corrige, AgentGate vérifie ; recommence jusqu'à 3 fois.
+steps:
+  - id: boucle
+    loop:
+      max: 3
+      until: success
+      steps:
+        - id: corrige
+          tool: claude-code
+          prompt: Corrige ce qui fait échouer les contrôles dans reports/, puis ajoute le test manquant.
+          params: { mode: edition, timeoutMinutes: 15 }
+        - id: verifie
+          tool: agentgate
+          needs: [corrige]

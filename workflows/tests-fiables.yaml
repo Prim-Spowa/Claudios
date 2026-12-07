@@ -1,0 +1,13 @@
+version: 1
+name: Tests fiables
+description: Repère les tests instables ; en cas de problème, Claude Code explique sans rien modifier.
+steps:
+  - id: instables
+    tool: flakeradar
+    params: { cmd: npm test, reports: ["reports/junit.xml"], runs: 5 }
+  - id: analyse
+    name: Analyser les tests instables
+    tool: claude-code
+    prompt: Explique pourquoi les tests signalés comme instables le sont et propose un correctif pour chacun.
+    needs: [instables]
+    when: failure

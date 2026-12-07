@@ -1,0 +1,13 @@
+version: 1
+name: Économie de tokens
+description: Mesure le gain de tokens sur une sortie enregistrée, puis demande des pistes à Claude Code (lecture seule).
+steps:
+  - id: mesure
+    tool: tokenscope-measure
+    params: { file: reports/build.log, as: "npm run build" }
+  - id: pistes
+    name: Pistes de réduction
+    tool: claude-code
+    prompt: À partir du projet, propose 3 réductions concrètes de la consommation de tokens des commandes de build et de test.
+    needs: [mesure]
+    when: always
