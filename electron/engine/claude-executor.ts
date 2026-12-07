@@ -8,7 +8,7 @@
 import type { ToolStep } from '../../shared/workflow';
 import type { ExecContext, ExecOutcome, StepExecutor } from './engine';
 import { runProcess } from './runner';
-import { resolveOnPath } from './which';
+import { findClaude } from './which';
 
 export interface ClaudeCommand { program: string; prefixArgs?: string[] }
 
@@ -25,7 +25,7 @@ export const EDIT_TOOLS = ['Edit', 'Write'] as const;
 export const DEFAULT_TIMEOUT_MIN = 15;
 export const DEFAULT_BUDGET_USD = 2;
 
-export const INSTALL_HINT = 'Installez Claude Code (npm install -g @anthropic-ai/claude-code) puis connectez-vous en lançant « claude ».';
+export const INSTALL_HINT = 'Installez Claude Code (npm install -g @anthropic-ai/claude-code) puis connectez-vous en lançant « claude ». Si Claude Code est déjà installé, indiquez son chemin dans la variable d\'environnement CLAUDIOS_CLAUDE.';
 
 /** Construit les arguments de `claude` à partir des paramètres du bloc. */
 export function buildClaudeArgs(params: Readonly<Record<string, unknown>>): string[] {
@@ -121,7 +121,7 @@ export function createClaudeExecutor(opts: ClaudeExecutorOptions = {}): StepExec
 
     let command = opts.command;
     if (!command) {
-      const found = await resolveOnPath('claude');
+      const found = await findClaude();
       if (!found) return { exitCode: null, error: `Claude Code est introuvable. ${INSTALL_HINT}` };
       command = { program: found };
     }

@@ -12,7 +12,7 @@ import { parseWorkflowYaml } from '../shared/workflow-yaml';
 import type { GenerateResult } from '../shared/api-types';
 import { INSTALL_HINT, StreamParser, buildClaudeArgs, explainClaudeError, type ClaudeCommand } from './engine/claude-executor';
 import { runProcess } from './engine/runner';
-import { resolveOnPath } from './engine/which';
+import { findClaude } from './engine/which';
 
 export const GENERATE_TIMEOUT_MS = 120_000;
 export const MAX_DESCRIPTION = 2000;
@@ -63,7 +63,7 @@ export async function generateWorkflow(description: string, opts: GenerateOption
 
   let command = opts.command;
   if (!command) {
-    const found = await resolveOnPath('claude');
+    const found = await findClaude();
     if (!found) return fail(`Claude Code est introuvable. ${INSTALL_HINT}`);
     command = { program: found };
   }

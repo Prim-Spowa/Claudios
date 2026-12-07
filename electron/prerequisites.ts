@@ -8,7 +8,7 @@ import { getTool } from '../shared/catalogue';
 import type { Issue, Workflow } from '../shared/workflow';
 import { checkTool } from './catalogue-check';
 import { INSTALL_HINT, type ClaudeCommand } from './engine/claude-executor';
-import { resolveOnPath } from './engine/which';
+import { findClaude, resolveOnPath } from './engine/which';
 
 export interface Missing {
   /** Outil concerné (`node` et `claude-code` pour les prérequis généraux). */
@@ -77,7 +77,7 @@ export async function checkPrerequisites(wf: Workflow, opts: PrerequisiteOptions
     if (opts.claudeCommand) {
       const ok = await fs.stat(opts.claudeCommand.program).then((s) => s.isFile(), () => false);
       if (!ok) missing.push({ toolId: 'claude-code', stepIds, kind: 'claude', message: `Claude Code est introuvable (${opts.claudeCommand.program}). ${INSTALL_HINT}` });
-    } else if (!(await resolveOnPath('claude', opts.env ?? process.env))) {
+    } else if (!(await findClaude(opts.env ?? process.env))) {
       missing.push({ toolId: 'claude-code', stepIds, kind: 'claude', message: `Claude Code est introuvable. ${INSTALL_HINT}` });
     }
   }
