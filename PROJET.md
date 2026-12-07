@@ -62,5 +62,5 @@ Logiciel Windows de bureau pour créer des workflows qui enchaînent les projets
 
 ## Prochaines actions
 
-1. ✋ STOP démo MVP.
-2. Documentation (étape 6) puis livraison (étape 7).
+1. Étape 6 faite (`docs/06-documentation.md`, README).
+2. Étape 7 : livraison (archive, dépôt GitHub avec topics dont `group-dev-tools`, statut « Livré »).

@@ -16,4 +16,11 @@ Node 22+ (voir `engines`), npm, Windows pour l'application finale.
 ## Structure
 `electron/` processus principal et moteur · `ui/` interface Angular · `shared/` types et schéma · `scripts/` · `test/` · `docs/`
 
+Documentation d'utilisation et de maintenance : `docs/06-documentation.md`.
+
+## Démarrage rapide
+1. `npm install` puis `npm start`.
+2. Onglet Réglages : choisir le dossier des projets Prim-Spowa (projets compilés).
+3. Onglet Éditeur : poser des blocs, les relier, enregistrer ; onglet Exécution : choisir le dossier cible et lancer.
+
 Voir `docs/` pour le besoin, le cahier des charges, les user stories et les stories techniques.
