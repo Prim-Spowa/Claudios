@@ -11,5 +11,7 @@
 | `corriger-jusqu-au-vert.yaml` | boucle | Claude Code corrige, AgentGate vérifie, jusqu'à 3 tours |
 | `tests-manquants.yaml` | 2 | TestPilot génère un test, AgentGate vérifie |
 | `economie-tokens.yaml` | 2 | TokenScope mesure, Claude Code propose des réductions |
+| `tester-un-skill.yaml` | 2 | SkillBench : valider la suite puis détecter les régressions |
+| `generer-un-mcp.yaml` | 2 | mcp-gen génère un MCP, Claude Code le relit (clé `ANTHROPIC_API_KEY` requise) |
 
-FeuVert (recette client) et VigieScripts (surveillance des scripts tiers) sont des applications web, pas des commandes : ils ne sont pas dans le catalogue de Claudios et interviennent après la livraison.
+FeuVert (recette client), VigieScripts (surveillance des scripts tiers) et CRAuto (compte rendu d'activité) sont des applications web, pas des commandes : ils ne sont pas dans le catalogue de Claudios et interviennent après la livraison.

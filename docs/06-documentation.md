@@ -26,7 +26,7 @@ Claudios crée et lance des **workflows** : des suites d'étapes qui enchaînent
 
 ### Outils disponibles
 
-SpecReview (lint, rapport), TokenScope, TestPilot, FlakeRadar, PRAtlas, Secu-Echo (setup), AgentGate (contrôle des tests), Claude Code. La liste est fermée : aucune commande libre.
+SpecReview (lint, rapport), TokenScope, TestPilot, FlakeRadar, PRAtlas, Secu-Echo (setup), AgentGate (contrôle des tests), SkillBench (valider, exécuter, régressions), mcp-gen (depuis un besoin, depuis OpenAPI ; clé `ANTHROPIC_API_KEY` requise), Claude Code. FeuVert, VigieScripts et CRAuto sont des applications web : elles n'ont pas de commande et ne sont pas dans le catalogue. La liste est fermée : aucune commande libre.
 
 ### Bloc Claude Code
 
@@ -104,7 +104,7 @@ Le renderer n'a aucun accès Node (`contextIsolation`, `sandbox`, canaux IPC en 
 
 | Composant | Rôle |
 |---|---|
-| `shared/catalogue.ts` | Catalogue fermé (9 outils), `buildArgs` : tableaux d'arguments, jamais de shell ; valeur commençant par `-` refusée sauf `freeText` |
+| `shared/catalogue.ts` | Catalogue fermé (14 blocs), `buildArgs` : tableaux d'arguments, jamais de shell ; valeur commençant par `-` refusée sauf `freeText` |
 | `shared/workflow*.ts` | Modèle, `normalizeWorkflow` (erreurs avec chemin), `validateForRun`, `findCycle`, YAML sûr (schéma core, sans alias, clés uniques) |
 | `shared/editor.ts`, `geometry.ts` | Opérations immuables d'édition + `History` (annuler/rétablir), géométrie du canevas SVG |
 | `electron/engine/` | `engine.ts` (graphe, `when`, boucles), `limiter.ts` (parallélisme 3), `runner.ts` (processus sans shell, `tree-kill`), `process-executor.ts`, `claude-executor.ts` |

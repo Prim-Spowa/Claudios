@@ -1,0 +1,12 @@
+version: 1
+name: Tester un skill
+description: Valide la suite SkillBench, puis cherche les régressions par rapport à la version Git précédente.
+steps:
+  - id: valide
+    tool: skillbench-validate
+    params: { suite: skillbench.yaml }
+  - id: regressions
+    name: Régressions du skill
+    tool: skillbench-diff
+    params: { suite: skillbench.yaml, base: HEAD, report: reports/skillbench.md }
+    needs: [valide]

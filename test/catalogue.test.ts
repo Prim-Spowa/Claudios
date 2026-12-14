@@ -13,12 +13,21 @@ describe('catalogue', () => {
     for (const t of CATALOGUE) expect(new Set(t.params.map((p) => p.key)).size).toBe(t.params.length);
   });
   it('contient les outils attendus', () => {
-    for (const id of ['specreview-lint', 'tokenscope-measure', 'testpilot-local', 'flakeradar', 'pratlas', 'secu-echo', 'agentgate', 'claude-code']) {
+    for (const id of ['specreview-lint', 'tokenscope-measure', 'testpilot-local', 'flakeradar', 'pratlas', 'secu-echo', 'agentgate', 'skillbench-validate', 'skillbench-run', 'skillbench-diff', 'mcp-gen-new', 'mcp-gen-openapi', 'claude-code']) {
       expect(getTool(id)).toBeDefined();
     }
   });
   it('refuse un outil inconnu', () => {
     expect(getTool('rm-rf')).toBeUndefined();
+  });
+  it('SkillBench et mcp-gen construisent leurs arguments', () => {
+    expect(buildArgs(tool('skillbench-diff'), { suite: 'skillbench.yaml', base: 'HEAD~1', report: 'r.md' })).toEqual({
+      ok: true, args: ['diff', '--base', 'HEAD~1', '--report', 'r.md', 'skillbench.yaml'],
+    });
+    expect(buildArgs(tool('skillbench-run'), {}).ok).toBe(false);
+    const gen = buildArgs(tool('mcp-gen-new'), { need: '--force un MCP météo', name: 'meteo', transport: 'stdio' });
+    expect(gen).toEqual({ ok: true, args: ['new', '--yes', '--name', 'meteo', '--transport', 'stdio', '--force un MCP météo'] });
+    expect(buildArgs(tool('mcp-gen-new'), { need: 'ok', name: '--force' }).ok).toBe(false);
   });
   it('agentgate est disponible avec sa commande locale (A1)', () => {
     const t = tool('agentgate');

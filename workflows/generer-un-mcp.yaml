@@ -1,0 +1,12 @@
+version: 1
+name: Générer un serveur MCP
+description: mcp-gen produit un serveur MCP depuis un besoin ; Claude Code en relit le code (lecture seule).
+steps:
+  - id: genere
+    tool: mcp-gen-new
+    params: { need: "Un serveur MCP qui expose la météo d'une ville", name: mcp-meteo, transport: stdio }
+  - id: relecture
+    name: Relecture du code généré
+    tool: claude-code
+    prompt: "Relis le serveur MCP généré dans le dossier mcp-meteo (sécurité, gestion d'erreurs, tests manquants). Ne modifie rien."
+    needs: [genere]

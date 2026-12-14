@@ -8,7 +8,7 @@ const dir = path.join(__dirname, '../workflows');
 
 describe('workflows d\'exemple', async () => {
   const files = (await fs.readdir(dir)).filter((f) => f.endsWith('.yaml'));
-  it('en propose au moins 7', () => { expect(files.length).toBeGreaterThanOrEqual(7); });
+  it('en propose au moins 9', () => { expect(files.length).toBeGreaterThanOrEqual(9); });
   for (const f of files) {
     it(`${f} est valide et prêt à lancer`, async () => {
       const r = parseWorkflowYaml(await fs.readFile(path.join(dir, f), 'utf8'));
